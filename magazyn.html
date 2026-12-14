@@ -237,6 +237,13 @@ footer .ig{border-color:#3c4b56}
 .dr .dh{padding-left:16px}
 @media(min-width:620px){.hero{padding:46px 40px 40px}.hero h1{font-size:36px}.trust{grid-template-columns:repeat(4,1fr)}.trust .tr{border-bottom:0!important;border-right:1px solid var(--line)}.trust .tr:last-child{border-right:0}}
 b,strong,h1,h2,h3,.pr,.logo{font-weight:600}
+.acw{position:relative}
+.ac{position:absolute;left:0;right:0;top:100%;z-index:4;background:#fff;border:1px solid var(--line);border-top:0;max-height:260px;overflow:auto;display:none;box-shadow:0 10px 24px rgba(15,17,17,.1)}
+.aci{padding:12px;font-size:14px;line-height:1.35;border-bottom:1px solid var(--line);cursor:pointer}
+.aci:active,.aci:hover{background:var(--soft)}
+.aci small{color:var(--mut)}.aci.no{color:var(--mut);cursor:default}
+.okf{font-size:12px;color:var(--ok);margin-top:-2px}
+.form input:disabled{background:var(--bg);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -395,14 +402,14 @@ function sheet(){const{n,s}=totals();if(!n){$("sheet").style.display="none";retu
   h+=`<div class="form">`;
   if(CFG.mode==="b2b")h+=`<label>Ви</label><div class="seg"><button data-who="salon" class="${form.who==="salon"?"on":""}">Салон</button><button data-who="master" class="${form.who==="master"?"on":""}">Майстер (вдома / в оренді)</button></div>`+(form.who==="salon"?f("org","Назва салону (необов'язково)","Наприклад: салон «Лілія»"):"");
   if(CFG.mode==="shop")h+=f("org","Назва магазину","Наприклад: магазин «Косметик»");
-  h+=f("name","Прізвище та ім'я отримувача","Як у паспорті")+f("phone","Телефон","+380…","tel")+f("city","Місто або село","Наприклад: Іршава")+`<label>Область</label><select id="obl" class="sel-obl"><option value="">— оберіть область —</option>${OBL.map(o=>`<option ${form.obl===o?"selected":""}>${o}</option>`).join("")}</select>`;
+  h+=f("name","Прізвище та ім'я отримувача","Як у паспорті")+f("phone","Телефон","+380…","tel");
   if(CFG.b2b)h+=`<label>Доставка Новою поштою</label><div class="seg"><button data-dlv="branch" class="${form.dlv==="branch"?"on":""}">Відділення / поштомат<br><small>0 ₴ від ${fmt(CFG.free)}</small></button><button data-dlv="courier" class="${form.dlv==="courier"?"on":""}">Кур'єр за адресою<br><small>0 ₴ від ${fmt(CFG.courier)}</small></button></div>`;
-  h+=CFG.b2b&&form.dlv==="courier"?f("np","Адреса для кур'єра","Вулиця, будинок, квартира"):f("np","Номер відділення або поштомата","Наприклад: 12");
+  h+=addrHtml();
   h+=`<label>Оплата</label><div class="seg"><button data-pay="pre" class="${form.pay==="pre"?"on":""}">На рахунок<br><small>реквізити надішлемо</small></button><button data-pay="post" class="${form.pay==="post"?"on":""}">При отриманні<br><small>накладений платіж</small></button></div>`;
   h+=`<label>Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Побажання, питання">${esc(form.note||"")}</textarea></div>`;
   h+=`<button class="send" data-send="1">Надіслати замовлення</button><div class="hint">📦 Товари, яких зараз немає в наявності, відправимо протягом 3–5 робочих днів. Якщо позиція тимчасово недоступна — зателефонуємо й узгодимо заміну або приберемо її із замовлення.<br>Надсилаючи замовлення, ви погоджуєтесь з <button data-page="of" style="border:0;background:none;padding:0;color:var(--blue2);text-decoration:underline;font-size:12px">публічною офертою</button> та <button data-page="pr" style="border:0;background:none;padding:0;color:var(--blue2);text-decoration:underline;font-size:12px">політикою конфіденційності</button>.</div>`;
-  $("box").innerHTML=h;$("sheet").style.display="flex";}
-function readForm(){["org","name","phone","city","obl","np","note"].forEach(k=>{const e=$(k);if(e)form[k]=e.value.trim()});save()}
+  $("box").innerHTML=h;$("sheet").style.display="flex";npInit();}
+function readForm(){["org","name","phone","city","obl","np","note","street","house"].forEach(k=>{const e=$(k);if(e)form[k]=e.value.trim()});save()}
 function orderText(){const{s}=totals();const tag={b2c:"🛍 РОЗДРІБ",b2b:"✂️ САЛОН / МАЙСТЕР",shop:"🏪 МАГАЗИН"}[CFG.mode];
   let t=`${tag} · Нове замовлення\n\n`;let i=1;
   for(const id in cart){const r=byId[id];if(r)t+=`${i++}. ${r.pm!=null&&r.old>0?"🔥 ":""}${r.b} ${r.n}${r.v?" ("+r.v+")":""} — ${cart[id]} шт. × ${fmt(r.p)} = ${fmt(r.p*cart[id])}\n`}
@@ -411,11 +418,13 @@ function orderText(){const{s}=totals();const tag={b2c:"🛍 РОЗДРІБ",b2b:
   if(CFG.mode==="shop")t+=`Магазин: ${form.org}\n`;
   if(CFG.mode==="shop"&&!ME)t+=`🔓 Без коду — стандартні ціни магазину\n`;
   if(CFG.mode==="shop"&&ME)t+=`🔑 Кабінет: ${ME.name} · ${ME.lvl} · догляд −${ME.other}%, гель-лаки −${ME.gel}%, Deeply −${ME.deeply}%${ME.def?" · ВІДТЕРМІНУВАННЯ":""}\n`;
-  t+=`Отримувач: ${form.name}\nТелефон: ${form.phone}\nНаселений пункт: ${form.city}, ${form.obl} обл.\n${CFG.b2b&&form.dlv==="courier"?"Кур'єр, адреса":"Відділення/поштомат НП"}: ${form.np}\nОплата: ${form.pay==="pre"?"на рахунок":"при отриманні"}${form.note?"\nКоментар: "+form.note:""}`;return t}
+  t+=`Отримувач: ${form.name}\nТелефон: ${form.phone}\nНаселений пункт: ${form.cityRef?form.city:form.city+", "+form.obl+" обл."}\n${CFG.b2b&&form.dlv==="courier"?"Кур'єр, адреса":"Відділення/поштомат НП"}: ${CFG.b2b&&form.dlv==="courier"&&!npDown&&CFG.orderUrl?(form.street+", "+form.house):form.np}${form.cityRef&&(form.whOk||form.stOk)?" ✓":""}\nОплата: ${form.pay==="pre"?"на рахунок":"при отриманні"}${form.note?"\nКоментар: "+form.note:""}`;return t}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3500)}
 function viaDirect(text){const go=()=>{window.location.href=IG};
   try{navigator.clipboard.writeText(text).then(()=>{toast("Скопійовано — вставте в повідомлення");setTimeout(go,1200)},()=>{prompt("Скопіюйте текст і надішліть нам у Direct:",text);go()})}catch(e){prompt("Скопіюйте текст і надішліть нам у Direct:",text);go()}}
-function send(){readForm();const req=["name","phone","city","obl","np"].concat(CFG.mode==="shop"?["org"]:[]);let bad=false;
+function send(){readForm();const nd=!npDown&&CFG.orderUrl,cour=CFG.b2b&&form.dlv==="courier";const req=["name","phone","city"].concat(nd?(cour?["street","house"]:["np"]):["obl","np"]).concat(CFG.mode==="shop"?["org"]:[]);let bad=false;
+  if(nd){const c=$("city");if(!form.cityRef){if(c)c.classList.add("err");toast("Оберіть місто зі списку Нової пошти");return}
+    if(!cour&&!form.whOk){const w=$("np");if(w)w.classList.add("err");toast("Оберіть відділення або поштомат зі списку");return}}
   req.forEach(k=>{const e=$(k);const ok=k==="phone"?/\d{9,}/.test((form[k]||"").replace(/\D/g,"")):!!form[k];if(e)e.classList.toggle("err",!ok);if(!ok)bad=true});
   if(bad){toast("Заповніть, будь ласка, виділені поля");return}
   const text=orderText();px("Purchase",{value:totals().s,currency:"UAH"});
@@ -473,6 +482,43 @@ function menu(o){if(!o){$("menu").style.display="none";return}const pc=rows.some
   <a class="ml" href="https://www.instagram.com/avanti__cosmetics/" target="_blank" rel="noopener">${sv("ig")}Instagram</a>
   <div class="ds">Питання щодо товарів і замовлень — пишіть нам в Instagram Direct, відповімо.</div>`;$("menu").style.display="block"}
 $("menu").addEventListener("click",e=>{if(e.target.id==="menu")menu(0)});
+/* ===== Довідник Нової пошти у формі (через Apps Script, ключ НП на сайт не потрапляє) ===== */
+let npDown=false;const npC={};
+async function npGet(a,r,q){const k=a+"|"+r+"|"+q.toLowerCase();if(npC[k])return npC[k];
+  const u=CFG.orderUrl+"?a="+a+"&r="+encodeURIComponent(r||"")+"&q="+encodeURIComponent(q||"");
+  const ctl=new AbortController();const tmo=setTimeout(()=>ctl.abort(),12000);
+  try{const j=await (await fetch(u,{signal:ctl.signal})).json();clearTimeout(tmo);if(!j.ok)throw 0;npC[k]=j.d;return j.d}
+  catch(e){clearTimeout(tmo);if(!npDown){npDown=true;toast("Довідник Нової пошти не відповідає — введіть дані вручну");readForm();sheet()}return null}}
+function acList(id,items,html,pick){const L=$("ac_"+id);if(!L)return;
+  if(!items){L.style.display="none";return}
+  L.innerHTML=items.length?items.map((x,i)=>`<div class="aci" data-i="${i}">${html(x)}</div>`).join(""):`<div class="aci no">Нічого не знайдено</div>`;
+  L.style.display="block";L.onpointerdown=e=>{const it=e.target.closest(".aci");if(!it||it.classList.contains("no"))return;e.preventDefault();pick(items[+it.dataset.i]);L.style.display="none"}}
+function acWait(id){const L=$("ac_"+id);if(L){L.innerHTML=`<div class="aci no">Шукаємо…</div>`;L.style.display="block"}}
+function keepScroll(fn){const b=$("box"),y=b?b.scrollTop:0;fn();if(b)b.scrollTop=y}
+function npInit(){if(npDown||!CFG.orderUrl)return;let t1,t2,t3;
+  const ci=$("city"),wi=$("np"),si=$("street");
+  const hide=id=>setTimeout(()=>{const L=$("ac_"+id);if(L)L.style.display="none"},200);
+  if(ci){ci.addEventListener("input",()=>{form.cityRef="";form.setRef="";form.whOk=0;form.np="";form.street="";const w=$("np");if(w){w.value="";w.disabled=true;w.placeholder="Спершу оберіть місто зі списку"}const ok=$("cityok");if(ok)ok.remove();
+      clearTimeout(t1);const q=ci.value.trim();if(q.length<2){acList("city",null);return}acWait("city");
+      t1=setTimeout(async()=>{const d=await npGet("city","",q);if(!d||ci.value.trim()!==q)return;
+        acList("city",d,x=>`${esc(x.p)}${x.w?` <small>· ${x.w} відд.</small>`:""}`,x=>{readForm();Object.assign(form,{city:x.p,cityRef:x.r,setRef:x.s,obl:x.a,np:"",whOk:0,street:""});save();keepScroll(sheet);const n=$(form.dlv==="courier"&&CFG.b2b?"street":"np");if(n)n.focus()})},350)});
+    ci.addEventListener("blur",()=>hide("city"))}
+  if(wi&&form.cityRef){const run=()=>{clearTimeout(t2);const q=wi.value.trim();acWait("np");
+      t2=setTimeout(async()=>{const d=await npGet("wh",form.cityRef,q);if(!d||wi.value.trim()!==q)return;
+        acList("np",d,x=>`${esc(x.d)}`,x=>{wi.value=x.d;form.np=x.d;form.whOk=1;wi.classList.remove("err");save()})},300)};
+    wi.addEventListener("focus",run);wi.addEventListener("input",()=>{form.whOk=0;run()});wi.addEventListener("blur",()=>hide("np"))}
+  if(si&&form.setRef){si.addEventListener("input",()=>{form.stOk=0;clearTimeout(t3);const q=si.value.trim();if(q.length<2){acList("street",null);return}acWait("street");
+      t3=setTimeout(async()=>{const d=await npGet("st",form.setRef,q);if(!d||si.value.trim()!==q)return;
+        acList("street",d,x=>esc(x.p),x=>{si.value=x.p;form.street=x.p;form.stOk=1;si.classList.remove("err");save();const h=$("house");if(h)h.focus()})},350)});
+    si.addEventListener("blur",()=>hide("street"))}}
+function addrHtml(){const cour=CFG.b2b&&form.dlv==="courier";const v=k=>esc(form[k]||"");
+  if(npDown||!CFG.orderUrl)return `<label>Місто або село</label><input id="city" value="${v("city")}" placeholder="Наприклад: Іршава"><label>Область</label><select id="obl" class="sel-obl"><option value="">— оберіть область —</option>${OBL.map(o=>`<option ${form.obl===o?"selected":""}>${o}</option>`).join("")}</select>`
+    +(cour?`<label>Адреса для кур'єра</label><input id="np" value="${v("np")}" placeholder="Вулиця, будинок, квартира">`:`<label>Номер відділення або поштомата</label><input id="np" value="${v("np")}" placeholder="Наприклад: 12">`);
+  let h=`<label>Місто або село</label><div class="acw"><input id="city" autocomplete="off" value="${v("city")}" placeholder="Почніть вводити, напр.: Ужгород"><div class="ac" id="ac_city"></div></div>${form.cityRef?`<div class="okf" id="cityok">✓ Знайдено в довіднику Нової пошти</div>`:""}`;
+  if(cour)h+=`<label>Вулиця</label><div class="acw"><input id="street" autocomplete="off" value="${v("street")}" ${form.setRef?"":"disabled"} placeholder="${form.setRef?"Почніть вводити назву вулиці":"Спершу оберіть місто зі списку"}"><div class="ac" id="ac_street"></div></div><label>Будинок, квартира</label><input id="house" value="${v("house")}" placeholder="Наприклад: 12, кв. 5">`;
+  else h+=`<label>Відділення або поштомат</label><div class="acw"><input id="np" autocomplete="off" value="${v("np")}" ${form.cityRef?"":"disabled"} placeholder="${form.cityRef?"Номер або вулиця — оберіть зі списку":"Спершу оберіть місто зі списку"}"><div class="ac" id="ac_np"></div></div>`;
+  return h}
+
 function legal(k){const S=CFG.seller||{};const site="avanti-cosmetics.github.io";
   const who=`${esc(S.name||"ФОП Бойко")}${S.code?", РНОКПП "+S.code:""}${S.addr?", "+esc(S.addr):""}${S.phone?", тел. "+S.phone:""}`;
   const ed=`<p style="color:var(--mut);font-size:13px">Редакція від 14.12.2026</p>`;

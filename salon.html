@@ -245,7 +245,7 @@ b,strong,h1,h2,h3,.pr,.logo{font-weight:600}
 .lnkb{border:0;background:none;color:var(--blue2);font-size:13px;text-align:left;padding:4px 0;text-decoration:underline}
 .okf{font-size:12px;color:var(--ok);margin-top:-2px}
 .form input:disabled{background:var(--bg);color:var(--mut)}
-</style>
+.qk-note{font-size:13px;color:#5b6670;background:#f4f7f9;border-left:3px solid var(--blue,#00a8e1);padding:10px 12px;margin-top:12px;line-height:1.45}.trust-pay{font-size:13px;font-weight:600;color:#1f7a45;text-align:center;margin:14px 0 -4px}</style>
 </head>
 <body>
 <div class="ann" id="ann"><span id="annt"></span></div>
@@ -403,11 +403,15 @@ function sheet(){const{n,s}=totals();if(!n){$("sheet").style.display="none";retu
   h+=`<div class="form">`;
   if(CFG.mode==="b2b")h+=`<label>Ви</label><div class="seg"><button data-who="salon" class="${form.who==="salon"?"on":""}">Салон</button><button data-who="master" class="${form.who==="master"?"on":""}">Майстер (вдома / в оренді)</button></div>`+(form.who==="salon"?f("org","Назва салону (необов'язково)","Наприклад: салон «Лілія»"):"");
   if(CFG.mode==="shop")h+=f("org","Назва магазину","Наприклад: магазин «Косметик»");
-  h+=f("name","Прізвище та ім'я отримувача","Як у паспорті")+f("phone","Телефон","+380…","tel");
+  const qk=CFG.mode==="b2c"&&form.quick!==0;
+  if(CFG.mode==="b2c")h+=`<label>Як оформити</label><div class="seg"><button data-quick="1" class="${qk?"on":""}">⚡ Швидко<br><small>лише ім'я і телефон</small></button><button data-quick="0" class="${qk?"":"on"}">Повністю<br><small>з відділенням НП</small></button></div>`;
+  if(qk){h+=f("name","Ваше ім'я","Наприклад: Олена")+f("phone","Телефон","+380…","tel")+`<div class="qk-note">Зателефонуємо або напишемо у Viber у робочий час (${esc((CFG.seller||{}).hours||"").replace(/\.\s*Замовлення.*$/,"")}), уточнимо місто, відділення Нової пошти й підтвердимо замовлення.</div></div>`}
+  else{h+=f("name","Прізвище та ім'я отримувача","Як у паспорті")+f("phone","Телефон","+380…","tel");
   if(CFG.b2b)h+=`<label>Доставка Новою поштою</label><div class="seg"><button data-dlv="branch" class="${form.dlv==="branch"?"on":""}">Відділення / поштомат<br><small>0 ₴ від ${fmt(CFG.free)}</small></button><button data-dlv="courier" class="${form.dlv==="courier"?"on":""}">Кур'єр за адресою<br><small>0 ₴ від ${fmt(CFG.courier)}</small></button></div>`;
   h+=addrHtml();
   h+=`<label>Оплата</label><div class="seg"><button data-pay="pre" class="${form.pay==="pre"?"on":""}">На рахунок<br><small>реквізити надішлемо</small></button><button data-pay="post" class="${form.pay==="post"?"on":""}">При отриманні<br><small>накладений платіж</small></button></div>`;
-  h+=`<label>Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Побажання, питання">${esc(form.note||"")}</textarea></div>`;
+  h+=`<label>Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Побажання, питання">${esc(form.note||"")}</textarea></div>`}
+  if(CFG.mode==="b2c")h+=`<div class="trust-pay">✓ Без передоплати — оплата при отриманні у відділенні Нової пошти</div>`;
   h+=`<button class="send" data-send="1">Надіслати замовлення</button><div class="hint">📦 Товари, яких зараз немає в наявності, відправимо протягом 3–5 робочих днів. Якщо позиція тимчасово недоступна — зателефонуємо й узгодимо заміну або приберемо її із замовлення.<br>Надсилаючи замовлення, ви погоджуєтесь з <button data-page="of" style="border:0;background:none;padding:0;color:var(--blue2);text-decoration:underline;font-size:12px">публічною офертою</button> та <button data-page="pr" style="border:0;background:none;padding:0;color:var(--blue2);text-decoration:underline;font-size:12px">політикою конфіденційності</button>.</div>`;
   $("box").innerHTML=h;$("sheet").style.display="flex";npInit();}
 function readForm(){["org","name","phone","city","obl","np","note","street","house"].forEach(k=>{const e=$(k);if(e)form[k]=e.value.trim()});save()}
@@ -420,16 +424,21 @@ function orderText(){const{s}=totals();const tag={b2c:"🛍 РОЗДРІБ",b2b:
   if(CFG.mode==="shop")t+=`Магазин: ${form.org}\n`;
   if(CFG.mode==="shop"&&!ME)t+=`🔓 Без коду — стандартні ціни магазину\n`;
   if(CFG.mode==="shop"&&ME)t+=`🔑 Кабінет: ${ME.name} · ${ME.lvl} · догляд −${ME.other}%, гель-лаки −${ME.gel}%, Deeply −${ME.deeply}%${ME.def?" · ВІДТЕРМІНУВАННЯ":""}\n`;
+  if(CFG.mode==="b2c"&&form.quick!==0)return t+`⚡ ШВИДКЕ ЗАМОВЛЕННЯ — передзвонити, уточнити місто, відділення й оплату\nІм'я: ${form.name}\nТелефон: ${form.phone}`;
   t+=`Отримувач: ${form.name}\nТелефон: ${form.phone}\nНаселений пункт: ${form.cityRef?form.city:form.city+", "+form.obl+" обл."}\n${CFG.b2b&&form.dlv==="courier"?"Кур'єр, адреса":"Відділення/поштомат НП"}: ${CFG.b2b&&form.dlv==="courier"&&!npMan()?(form.street+", "+form.house):form.np}${form.cityRef&&(form.whOk||form.stOk)?" ✓":""}\nОплата: ${form.pay==="pre"?"на рахунок":"при отриманні"}${form.note?"\nКоментар: "+form.note:""}`;return t}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3500)}
 function viaDirect(text){const go=()=>{window.location.href=IG};
   try{navigator.clipboard.writeText(text).then(()=>{toast("Скопійовано — вставте в повідомлення");setTimeout(go,1200)},()=>{prompt("Скопіюйте текст і надішліть нам у Direct:",text);go()})}catch(e){prompt("Скопіюйте текст і надішліть нам у Direct:",text);go()}}
-function send(){readForm();const nd=!npMan(),cour=CFG.b2b&&form.dlv==="courier";const req=["name","phone","city"].concat(nd?(cour?["street","house"]:["np"]):["obl","np"]).concat(CFG.mode==="shop"?["org"]:[]);let bad=false;
+function send(){readForm();
+  if(CFG.mode==="b2c"&&form.quick!==0){let bad=false;[["name",v=>!!v],["phone",v=>/\d{9,}/.test((v||"").replace(/\D/g,""))]].forEach(([k,fn])=>{const ok=fn(form[k]);const e=$(k);if(e)e.classList.toggle("err",!ok);if(!ok)bad=true});
+    if(bad){toast("Вкажіть ім'я і телефон");return}return submit(orderText())}
+  const nd=!npMan(),cour=CFG.b2b&&form.dlv==="courier";const req=["name","phone","city"].concat(nd?(cour?["street","house"]:["np"]):["obl","np"]).concat(CFG.mode==="shop"?["org"]:[]);let bad=false;
   if(nd){const c=$("city");if(!form.cityRef){if(c)c.classList.add("err");toast("Оберіть місто зі списку Нової пошти");return}
     if(!cour&&!form.whOk){const w=$("np");if(w)w.classList.add("err");toast("Оберіть відділення або поштомат зі списку");return}}
   req.forEach(k=>{const e=$(k);const ok=k==="phone"?/\d{9,}/.test((form[k]||"").replace(/\D/g,"")):!!form[k];if(e)e.classList.toggle("err",!ok);if(!ok)bad=true});
   if(bad){toast("Заповніть, будь ласка, виділені поля");return}
-  const text=orderText();px("Purchase",{value:totals().s,currency:"UAH"});
+  submit(orderText())}
+function submit(text){px("Purchase",{value:totals().s,currency:"UAH"});
   if(!CFG.orderUrl){viaDirect(text);return}
   fetch(CFG.orderUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({text})})
    .then(()=>{cart={};form.man=0;save();bar();$("box").innerHTML=`<div class="done"><b>Дякуємо! 🤍</b>Замовлення отримали.<br>Ми зв'яжемося з вами протягом робочого дня.<br><br><button class="add" data-close="1">Готово</button></div>`;rerender()})
@@ -443,6 +452,7 @@ document.body.addEventListener("click",e=>{const b=e.target.closest("button");if
   if(b.closest("#pop")){$("pop").style.display="none";clearInterval(cdT)}
   if(d.menu!=null){menu(+d.menu);return}
   if(d.page){readForm();page(d.page);return}
+  if(d.quick!=null){readForm();form.quick=+d.quick;save();keepScroll(sheet);return}
   if(d.npback){readForm();form.man=0;form.cityRef="";form.whOk=0;save();keepScroll(sheet);return}
   if(d.cartopen){if(totals().n){readForm();sheet();px("InitiateCheckout",{value:totals().s,currency:"UAH"})}else toast("Кошик поки порожній");return}
   if(d.scroll){const t=d.scroll;if(!isHome())goHome();setTimeout(()=>{const x=$(t);if(x)x.scrollIntoView({block:"start"})},isHome()?0:300);return}
@@ -505,6 +515,7 @@ function keepScroll(fn){const b=$("box"),y=b?b.scrollTop:0;fn();if(b)b.scrollTop
 function npInit(){if(npMan())return;let t1,t2,t3;
   const ci=$("city"),wi=$("np"),si=$("street");
   const hide=id=>setTimeout(()=>acHide(id),250);
+  [ci,wi,si].forEach(x=>{if(x)x.addEventListener("focus",()=>{if(innerWidth<700)setTimeout(()=>x.scrollIntoView({block:"start",behavior:"smooth"}),250)})});
   const ERR="Нова пошта не відповідає. Спробуйте ще раз за кілька секунд";
   if(ci){ci.addEventListener("input",()=>{form.cityRef="";form.setRef="";form.whOk=0;form.np="";form.street="";form.stOk=0;
       const w=$("np");if(w){w.value="";w.disabled=true;w.placeholder="Спершу оберіть місто зі списку"}const s2=$("street");if(s2){s2.value="";s2.disabled=true}const ok=$("cityok");if(ok)ok.remove();

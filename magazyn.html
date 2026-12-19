@@ -150,6 +150,16 @@ h2{font-size:15px;margin:18px 2px 9px;font-weight:700}
 #ai form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #ai textarea{flex:1;resize:none;height:44px;padding:10px;border:1.5px solid var(--line);border-radius:3px;font:inherit;font-size:16px}
 #ai form button{background:#00a8e1;color:#fff;border:0;padding:0 16px;font-weight:700;border-radius:3px;cursor:pointer}
+#ai form #aiMic{background:#fff;color:#000;border:1.5px solid var(--line);padding:0 12px;font-size:20px}
+#ai form #aiMic.on{background:#e53935;border-color:#e53935;color:#fff;animation:aiP 1s infinite}
+@keyframes aiP{50%{opacity:.6}}
+#ai .ahd .amgr{white-space:nowrap;font-size:13px;border:1px solid #00a8e1;color:#007fab;border-radius:16px;padding:5px 10px;margin-right:8px;line-height:1.2}
+#ai form #aiCam{background:#fff;color:#000;border:1.5px solid var(--line);padding:0 10px;font-size:20px}
+.am .aiph{display:block;max-width:140px;max-height:140px;border-radius:3px;margin-bottom:4px}
+.amf{display:flex;flex-direction:column;gap:8px;white-space:normal}
+.amf input[type=radio]{padding:0;margin:0}
+.amf input:not([type=radio]),.amf select{padding:10px;border:1.5px solid var(--line);border-radius:3px;font:inherit;font-size:16px;background:#fff}
+.amf .row{display:flex;gap:6px;flex-wrap:wrap}.amf .row label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);padding:6px 10px;border-radius:16px;font-size:13px;cursor:pointer}
 .aiq{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .aiq button{border:1px solid #00a8e1;background:#fff;color:#007fab;padding:6px 10px;border-radius:16px;font-size:13px;cursor:pointer}
 #zoom{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
@@ -414,17 +424,49 @@ const AI_INTRO={b2c:"Вітаю! Я консультант AVANTI. Підкаж�
 const AI_Q={b2c:["Сухе пошкоджене волосся","Від випадіння волосся","Догляд за фарбованим","Тонкий тональний крем"],
  b2b:["Акції цього місяця","Засоби для блонду","Відновлення після фарбування","Бази й топи PNB"],
  shop:["Акції цього місяця","Догляд від випадіння волосся","Засоби для фарбованого волосся","Бази й топи для манікюру"]};
-function aiOpen(){const A=$("ai");if(!A.innerHTML)A.innerHTML=`<div class="abox"><div class="ahd"><div>Консультант AVANTI<small>Відповідає AI на основі описів наших товарів</small></div><button data-aix="1" aria-label="Закрити">×</button></div><div id="aiLog"></div><form id="aiF"><textarea id="aiT" placeholder="Напишіть питання…"></textarea><button>➤</button></form></div>`;
+function aiOpen(){const A=$("ai");if(!A.innerHTML)A.innerHTML=`<div class="abox"><div class="ahd"><div>Консультант AVANTI<small>AI-підбір за описами товарів</small></div><div style="display:flex;align-items:center"><button class="amgr" data-aimgr="1">👤 Менеджер</button><button data-aix="1" aria-label="Закрити">×</button></div></div><div id="aiLog"></div><form id="aiF"><textarea id="aiT" placeholder="${AISR?"Ваше питання…":"Напишіть питання…"}"></textarea>${AISR?`<button type="button" id="aiMic" aria-label="Сказати голосом">🎤</button>`:""}<button type="button" id="aiCam" aria-label="Фото етикетки">📷</button><input type="file" id="aiFile" accept="image/*" hidden><button aria-label="Надіслати">➤</button></form></div>`;
   A.style.display="flex";document.body.style.overflow="hidden";if(!AIH.length)aiRender();$("aiF").onsubmit=e=>{e.preventDefault();aiSend($("aiT").value)};
+  if(AISR)$("aiMic").onclick=aiMic;$("aiCam").onclick=()=>{if(!AIBUSY)$("aiFile").click()};$("aiFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)aiPhoto(f)};
   $("aiT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiSend($("aiT").value)}};
   if(!AIX)fetch("ai.json").then(x=>x.json()).then(j=>{AIX=j}).catch(()=>{AIX={}})}
-function aiClose(){$("ai").style.display="none";document.body.style.overflow=""}
+function aiClose(){aiMicStop();$("ai").style.display="none";document.body.style.overflow=""}
+async function aiPost(o){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+function aiImg(f,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+async function aiPhoto(f){if(AIBUSY)return;if(AIH.filter(m=>m.img).length>=5){toast("Можна надіслати до 5 фото — далі напишіть назву текстом");return}
+  let big,th;try{big=await aiImg(f,1280,0.82);th=await aiImg(f,280,0.7)}catch(e){toast("Не вдалося відкрити фото — спробуйте інше");return}
+  const cap=$("aiT").value.trim();$("aiT").value="";if(!AIH.length)px("Contact",{content_name:"AI-консультант"});
+  const M={r:"u",img:th,cap:cap,t:""};AIH.push(M);AIBUSY=true;aiRender();
+  let j;try{j=await aiPost({vision:1,mode:CFG.mode,img:big.split(",")[1]})}catch(e){j={ok:0}}
+  if(!j.ok||!j.text||/^NONE/i.test(j.text)){AIBUSY=false;M.t="(фото без розпізнаного товару)"+(cap?" "+cap:"");AIH.push({r:"a",t:j.ok?"Не вдалося розпізнати товар на фото. Сфотографуйте, будь ласка, передню частину упаковки ближче і при доброму світлі — або напишіть назву.":"Не вдалося обробити фото. Спробуйте ще раз або напишіть назву товару."});aiRender();return}
+  aiSend("Фото етикетки: "+j.text+"\nПитання клієнта: "+(cap||"Чи є у вас цей товар або схожий за призначенням?"),{img:M,k:j.text+" "+cap})}
+function aiMgr(){if(AIH.some(m=>m.form&&!m.done))return aiRender();AIH.push({form:1});aiRender()}
+function aiMgrHtml(){const F=AIH.find(m=>m.form);if(F&&F.done)return"";const v=(form&&form.phone)||"",n=(form&&form.name)||"";
+  return `<div class="am a amf" id="aiMf"><b>Передати розмову менеджеру</b>Залиште телефон — менеджер напише вам і продовжить з того місця, де зупинився консультант.<input id="aiMn" placeholder="Ваше ім'я" value="${esc(n)}"><input id="aiMp" type="tel" inputmode="tel" placeholder="Телефон, напр. 067 123 45 67" value="${esc(v)}"><div class="row">${["Viber","Telegram","Дзвінок"].map((x,i)=>`<label><input type="radio" name="aiMv" value="${x}"${i?"":" checked"}>${x}</label>`).join("")}</div><button class="add" data-aimgrgo="1">Надіслати менеджеру</button></div>`}
+async function aiMgrGo(){const ph=$("aiMp").value.trim(),nm=$("aiMn").value.trim(),via=(document.querySelector('input[name="aiMv"]:checked')||{}).value||"Viber";
+  if(ph.replace(/\D/g,"").length<10){toast("Вкажіть, будь ласка, номер телефону");$("aiMp").focus();return}
+  const B=document.querySelector("[data-aimgrgo]");B.disabled=true;B.textContent="Надсилаю…";
+  const nameOf=t=>String(t||"").replace(/\[\[MGR\]\]/g,"").replace(/\[\[(\d+)\]\]/g,(m,i)=>{const r=byId[+i];return r?"«"+r.b+" "+r.n+(r.v?" "+r.v:"")+" — "+fmt(r.p).replace(/\u00a0/g," ")+"»":""});
+  const inC=Object.keys(cart).map(id=>byId[id]).filter(Boolean);
+  const o={handoff:1,mode:CFG.mode,name:nm,phone:ph,via:via,cab:ME?(ME.name||ME.lvl||""):"",cart:inC.map(r=>r.b+" "+r.n+(r.v?" "+r.v:"")+" ×"+cart[r.id]).join("; "),sum:Math.round(totals().s),msgs:AIH.filter(m=>m.t).slice(-16).map(m=>({r:m.r,t:m.img?"[фото] "+m.t:nameOf(m.t)}))};
+  let j;try{j=await aiPost(o)}catch(e){j={ok:0}}
+  const F=AIH.find(m=>m.form&&!m.done);if(j.ok){if(F)F.done=1;form.phone=form.phone||ph;form.name=form.name||nm;try{save()}catch(e){}px("Lead",{content_name:"AI-менеджер"});
+    AIH.push({r:"a",t:`Дякую! Я передав нашу розмову менеджеру — він зв'яжеться з вами${via==="Дзвінок"?" телефоном":" у "+via} найближчим часом у робочий час.`})}
+  else{B.disabled=false;B.textContent="Надіслати менеджеру";toast("Не вдалося надіслати. Напишіть нам у Viber: "+(CFG.seller&&CFG.seller.phone||""));return}
+  aiRender()}
+const AISR=window.SpeechRecognition||window.webkitSpeechRecognition;let AIREC=null;
+function aiMicStop(){if(AIREC){try{AIREC.stop()}catch(e){}}}
+function aiMic(){if(AIREC){aiMicStop();return}if(AIBUSY)return;const R=new AISR(),T=$("aiT"),B=$("aiMic"),base=T.value.trim();let fin="",err="";
+  R.lang="uk-UA";R.interimResults=true;R.continuous=false;AIREC=R;B.classList.add("on");B.textContent="■";T.placeholder="Говоріть…";
+  R.onresult=e=>{let it="";fin="";for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else it+=x[0].transcript}T.value=(base?base+" ":"")+(fin||it)};
+  R.onerror=e=>{err=e.error;if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Дозвольте доступ до мікрофона в налаштуваннях браузера");else if(e.error==="no-speech")toast("Не почув — спробуйте ще раз");else if(e.error!=="aborted")toast("Голос не спрацював — напишіть, будь ласка, текстом")};
+  R.onend=()=>{AIREC=null;B.classList.remove("on");B.textContent="🎤";T.placeholder="Ваше питання…";const v=T.value.trim();if(!err&&fin&&v)aiSend(v)};
+  try{R.start()}catch(e){AIREC=null;B.classList.remove("on");B.textContent="🎤"}}
 function aiItems(txt){const ids=[...new Set((txt.match(/\[\[(\d+)\]\]/g)||[]).map(x=>+x.slice(2,-2)).filter(i=>byId[i]))];const all=ids.length>1&&ids.some(i=>!cart[i])?`<button class="add" style="margin-top:8px;width:100%" data-aiall="${ids.join(",")}">+ Додати все в кошик (${ids.length})</button>`:"";return aiItems0(txt)+all}
-function aiItems0(txt){return esc(txt).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(\d+)\]\]/g,(m,id)=>{const r=byId[+id];if(!r)return"";const q=cart[r.id]||0;
+function aiItems0(txt){return esc(txt).replace(/\[\[MGR\]\]/g,`<button class="add" style="margin-top:8px;width:100%" data-aimgr="1">👤 Передати менеджеру</button>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(\d+)\]\]/g,(m,id)=>{const r=byId[+id];if(!r)return"";const q=cart[r.id]||0;
   return `<div class="ai-it">${r.img?`<img src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div>`})}
 function aiRender(){const L=$("aiLog");if(!L)return;let h=`<div class="am a">${esc(AI_INTRO[CFG.mode]||AI_INTRO.b2c)}</div>`;
   if(!AIH.length)h+=`<div class="aiq">${(AI_Q[CFG.mode]||AI_Q.b2c).map(q=>`<button data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
-  AIH.forEach(m=>{h+=`<div class="am ${m.r}">${m.r==="a"?aiItems(m.t):esc(m.t)}</div>`});if(AIBUSY)h+=`<div class="am a">Підбираю…</div>`;L.innerHTML=h;L.scrollTop=L.scrollHeight}
+  AIH.forEach(m=>{h+=m.form?aiMgrHtml():`<div class="am ${m.r}">${m.r==="a"?aiItems(m.t):m.img?`<img class="aiph" src="${m.img}" alt="">${esc(m.cap||"")}`:esc(m.t)}</div>`});if(AIBUSY)h+=`<div class="am a">Підбираю…</div>`;L.innerHTML=h;L.scrollTop=L.scrollHeight}
 function aiStem(w){return w.length>5?w.slice(0,Math.max(4,w.length-2)):w}
 const AI_SYN=[[/сух|пересуш|ламк|січен|посічен/,"зволож живлен віднов"],[/випад|облис|рідке|рідк/,"випад ріст зміцн шкір голов"],[/фарбов|колір|колор|тонув/,"фарбов колір блиск"],[/жирн|салит/,"жирн очищ балан"],[/лупа|лупи|свербі|себор/,"лупа шкір голов заспок"],[/блонд|освітл|жовтизн|сивин|сиве/,"блонд жовт срібл освітл"],[/кучер|хвиляст|локон/,"кучер локон"],[/об.?єм|пишн|тонк/,"об'єм тонк"],[/пушит|пухнаст|неслухн/,"розгладж пушит"],[/термо|фен|праск|утюж/,"термозахист"],[/тонал|тоналк|крем.?пудр/,"тональн"],[/туш|вії/,"туш вії"],[/губ|помад/,"помад губ"],[/шкір.*облич|облич|зморшк|акне|прищ|пор/,"облич шкір"],[/спф|spf|сонц/,"spf сонц"],[/рук|кутикул|нігт|манік/,"рук нігт кутикул"],[/гель.?лак|база|баз[иу]|топ/,"гель-лак база топ"],[/подар|набір|набор/,"набір подарун"],[/чолов|бород/,"чолов бород"]];
 function aiExpand(q){let x=q.toLowerCase();AI_SYN.forEach(([re,add])=>{if(re.test(x))x+=" "+add});return x}
@@ -433,10 +475,10 @@ function aiCands(q){q=aiExpand(q);const W=(q.toLowerCase().replace(/[’'ʼ]/g,"
   sc.sort((a,b)=>b[0]-a[0]);return sc.slice(0,32).map(x=>x[1])}
 function aiLine(r){const ix=AIX&&AIX[r.c1]?" — "+AIX[r.c1].slice(0,330):"";const pm=r.pm!=null?` [акція: ${PM[r.pm].t} до ${ddmm(PM[r.pm].to)}]`:"";
   return `[[${r.id}]] ${r.b} ${r.n}${r.v?" ("+r.v+")":""} — ${fmt(r.p).replace(/\u00a0/g," ")}${CFG.b2b&&r.rrp?`, РРЦ ${Math.round(r.rrp)} ₴`:""}${r.old?`, було ${Math.round(r.old)} ₴`:""}${pm}${ix}`}
-async function aiSend(q){q=(q||"").trim();if(!q||AIBUSY)return;if(AIH.filter(m=>m.r==="u").length>=30){toast("Ліміт повідомлень вичерпано — напишіть нам у Viber");return}
-  $("aiT").value="";if(!AIH.length)px("Contact",{content_name:"AI-консультант"});AIH.push({r:"u",t:q.slice(0,800)});AIBUSY=true;aiRender();
+async function aiSend(q,o){o=o||{};q=(q||"").trim();if(!q||(AIBUSY&&!o.img))return;if(AIH.filter(m=>m.r==="u").length>=30){toast("Ліміт повідомлень вичерпано — напишіть нам у Viber");return}
+  $("aiT").value="";if(!AIH.length)px("Contact",{content_name:"AI-консультант"});if(o.img)Object.assign(o.img,{t:q.slice(0,1200)});else AIH.push({r:"u",t:q.slice(0,800)});AIBUSY=true;aiRender();
   if(!AIX){try{AIX=await (await fetch("ai.json")).json()}catch(e){AIX={}}}
-  const prev=AIH.filter(m=>m.r==="u").slice(-2).map(m=>m.t).join(" ");let C=aiCands(q);
+  const prev=AIH.filter(m=>m.r==="u").slice(-2).map(m=>m.t).join(" ");let C=aiCands(o.k||q);
   if(/акці|знижк|розпрод/i.test(q)){const P=rows.filter(r=>r.pm!=null||r.old);C=[...new Set(P.slice(0,32).concat(C))].slice(0,32)}if(C.length<8)C=[...new Set(C.concat(aiCands(prev)))].slice(0,32);
   const T0=totals(),inC=Object.keys(cart).map(id=>byId[id]).filter(Boolean);
   let ctx=inC.length?`Кошик клієнта: ${inC.length} поз. на ${Math.round(T0.s)} ₴ — ${inC.slice(0,8).map(r=>r.b+" "+r.n).join("; ")}.`:"Кошик порожній.";
@@ -444,8 +486,7 @@ async function aiSend(q){q=(q||"").trim();if(!q||AIBUSY)return;if(AIH.filter(m=>
   (CFG.gifts||[]).filter(x=>!x.until||TODAY<=x.until).forEach(x=>{const g=x.from-T0.s;ctx+=` Подарунок від ${x.from} ₴: ${x.short}${x.until?" (до "+ddmm(x.until)+")":""}${g>0?` — бракує ${Math.round(g)} ₴`:" — вже отримує"}.`});
   inC.forEach(r=>{if(!C.includes(r))C.push(r)});
   const cat=C.map(aiLine).join("\n");const cab=ME?`Клієнт увійшов у кабінет (${ME.lvl}); ціни в списку — його особисті.`:"";
-  try{const res=await fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({chat:1,mode:CFG.mode,cab:cab,ctx:ctx,cat:cat,msgs:AIH.slice(-10).map(m=>({r:m.r,t:m.t}))})});
-    const j=await res.json();AIBUSY=false;if(j.ok)AIH.push({r:"a",t:j.text});else AIH.push({r:"a",t:j.e==="limit"?"Консультант на сьогодні вичерпав ліміт відповідей. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||""):"Консультант зараз недоступний. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||"")})}
+  try{const j=await aiPost({chat:1,mode:CFG.mode,cab:cab,ctx:ctx,cat:cat,msgs:AIH.filter(m=>m.t).slice(-10).map(m=>({r:m.r,t:m.t}))});AIBUSY=false;if(j.ok)AIH.push({r:"a",t:j.text});else AIH.push({r:"a",t:j.e==="limit"?"Консультант на сьогодні вичерпав ліміт відповідей. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||""):"Консультант зараз недоступний. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||"")+(j.e?" (код: "+j.e+")":"")})}
   catch(e){AIBUSY=false;AIH.push({r:"a",t:"Не вдалося з'єднатися. Спробуйте ще раз або напишіть нам у Viber: "+(CFG.seller&&CFG.seller.phone||"")})}
   aiRender()}
 function more(){applyHed();const part=res.slice(shown,shown+STEP);const L=$("list");if(L)L.insertAdjacentHTML("beforeend",part.map(card).join(""));shown+=part.length;const m=$("more");if(m)m.style.display=shown<res.length?"block":"none"}
@@ -579,6 +620,8 @@ document.body.addEventListener("click",e=>{const b=e.target.closest("button");if
   else if(d.aiall!=null){d.aiall.split(",").forEach(i=>{const r=byId[+i];if(r&&!cart[r.id])cart[r.id]=1});save();rerender();bar();toast("Додано в кошик")}
   else if(d.aiask!=null){const r=byId[+d.aiask];closePd();aiOpen();if(r)aiSend(`Розкажіть про ${r.b} ${r.n}${r.v?" ("+r.v+")":""}: кому підійде, як застосовувати і з чим поєднати?`)}
   else if(d.aix!=null){aiClose()}
+  else if(d.aimgr!=null){aiMgr()}
+  else if(d.aimgrgo!=null){aiMgrGo()}
   else if(d.aiq!=null){aiSend(d.aiq)}
   else if(d.pd!=null){openPd(+d.pd)}
   else if(d.pdx!=null){closePd()}

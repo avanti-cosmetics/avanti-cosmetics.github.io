@@ -430,7 +430,7 @@ function aiOpen(){const A=$("ai");if(!A.innerHTML)A.innerHTML=`<div class="abox"
   $("aiT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiSend($("aiT").value)}};
   if(!AIX)fetch("ai.json").then(x=>x.json()).then(j=>{AIX=j}).catch(()=>{AIX={}})}
 function aiClose(){aiMicStop();$("ai").style.display="none";document.body.style.overflow=""}
-async function aiPost(o){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+async function aiPost(o){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:c.signal});const x=await r.text();try{return JSON.parse(x)}catch(e){throw new Error("відповідь «"+x.slice(0,12)+"»")}}catch(e){throw new Error(e.name==="AbortError"?"час очікування":e.message)}finally{clearTimeout(t)}}
 function aiImg(f,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 async function aiPhoto(f){if(AIBUSY)return;if(AIH.filter(m=>m.img).length>=5){toast("Можна надіслати до 5 фото — далі напишіть назву текстом");return}
   let big,th;try{big=await aiImg(f,1280,0.82);th=await aiImg(f,280,0.7)}catch(e){toast("Не вдалося відкрити фото — спробуйте інше");return}
@@ -453,13 +453,13 @@ async function aiMgrGo(){const ph=$("aiMp").value.trim(),nm=$("aiMn").value.trim
     AIH.push({r:"a",t:`Дякую! Я передав нашу розмову менеджеру — він зв'яжеться з вами${via==="Дзвінок"?" телефоном":" у "+via} найближчим часом у робочий час.`})}
   else{B.disabled=false;B.textContent="Надіслати менеджеру";toast("Не вдалося надіслати. Напишіть нам у Viber: "+(CFG.seller&&CFG.seller.phone||""));return}
   aiRender()}
-const AISR=window.SpeechRecognition||window.webkitSpeechRecognition;let AIREC=null;
+const AISR=window.SpeechRecognition||window.webkitSpeechRecognition;let AIREC=null,AIMF=0;
 function aiMicStop(){if(AIREC){try{AIREC.stop()}catch(e){}}}
 function aiMic(){if(AIREC){aiMicStop();return}if(AIBUSY)return;const R=new AISR(),T=$("aiT"),B=$("aiMic"),base=T.value.trim();let fin="",err="";
-  R.lang="uk-UA";R.interimResults=true;R.continuous=false;AIREC=R;B.classList.add("on");B.textContent="■";T.placeholder="Говоріть…";
-  R.onresult=e=>{let it="";fin="";for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else it+=x[0].transcript}T.value=(base?base+" ":"")+(fin||it)};
-  R.onerror=e=>{err=e.error;if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Дозвольте доступ до мікрофона в налаштуваннях браузера");else if(e.error==="no-speech")toast("Не почув — спробуйте ще раз");else if(e.error!=="aborted")toast("Голос не спрацював — напишіть, будь ласка, текстом")};
-  R.onend=()=>{AIREC=null;B.classList.remove("on");B.textContent="🎤";T.placeholder="Ваше питання…";const v=T.value.trim();if(!err&&fin&&v)aiSend(v)};
+  R.lang="uk-UA";R.interimResults=true;R.continuous=false;AIREC=R;let heard=false;const tm=setTimeout(()=>{if(!heard)aiMicStop()},8000);B.classList.add("on");B.textContent="■";T.placeholder="Говоріть…";
+  R.onresult=e=>{heard=true;let it="";fin="";for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else it+=x[0].transcript}T.value=(base?base+" ":"")+(fin||it)};
+  R.onerror=e=>{err=e.error;if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Дозвольте доступ до мікрофона в налаштуваннях браузера");else if(e.error==="no-speech")toast("Не почув — спробуйте ще раз");else if(e.error!=="aborted")toast("Голос не спрацював ("+e.error+"). Натисніть на поле і скористайтеся мікрофоном на клавіатурі телефону")};
+  R.onend=()=>{clearTimeout(tm);if(!heard&&!err){AIMF++;toast("Голос не розпізнано. Натисніть на поле вводу і скористайтеся мікрофоном на клавіатурі телефону")}AIREC=null;B.classList.remove("on");B.textContent="🎤";T.placeholder="Ваше питання…";if(AIMF>=2)B.style.display="none";const v=T.value.trim();if(!err&&fin&&v)aiSend(v)};
   try{R.start()}catch(e){AIREC=null;B.classList.remove("on");B.textContent="🎤"}}
 function aiItems(txt){const ids=[...new Set((txt.match(/\[\[(\d+)\]\]/g)||[]).map(x=>+x.slice(2,-2)).filter(i=>byId[i]))];const all=ids.length>1&&ids.some(i=>!cart[i])?`<button class="add" style="margin-top:8px;width:100%" data-aiall="${ids.join(",")}">+ Додати все в кошик (${ids.length})</button>`:"";return aiItems0(txt)+all}
 function aiItems0(txt){return esc(txt).replace(/\[\[MGR\]\]/g,`<button class="add" style="margin-top:8px;width:100%" data-aimgr="1">👤 Передати менеджеру</button>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(\d+)\]\]/g,(m,id)=>{const r=byId[+id];if(!r)return"";const q=cart[r.id]||0;
@@ -487,7 +487,7 @@ async function aiSend(q,o){o=o||{};q=(q||"").trim();if(!q||(AIBUSY&&!o.img))retu
   inC.forEach(r=>{if(!C.includes(r))C.push(r)});
   const cat=C.map(aiLine).join("\n");const cab=ME?`Клієнт увійшов у кабінет (${ME.lvl}); ціни в списку — його особисті.`:"";
   try{const j=await aiPost({chat:1,mode:CFG.mode,cab:cab,ctx:ctx,cat:cat,msgs:AIH.filter(m=>m.t).slice(-10).map(m=>({r:m.r,t:m.t}))});AIBUSY=false;if(j.ok)AIH.push({r:"a",t:j.text});else AIH.push({r:"a",t:j.e==="limit"?"Консультант на сьогодні вичерпав ліміт відповідей. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||""):"Консультант зараз недоступний. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||"")+(j.e?" (код: "+j.e+")":"")})}
-  catch(e){AIBUSY=false;AIH.push({r:"a",t:"Не вдалося з'єднатися. Спробуйте ще раз або напишіть нам у Viber: "+(CFG.seller&&CFG.seller.phone||"")})}
+  catch(e){AIBUSY=false;AIH.push({r:"a",t:"Не вдалося з'єднатися. Спробуйте ще раз або напишіть нам у Viber: "+(CFG.seller&&CFG.seller.phone||"")+" (код: "+String(e.message||e).slice(0,40)+")"})}
   aiRender()}
 function more(){applyHed();const part=res.slice(shown,shown+STEP);const L=$("list");if(L)L.insertAdjacentHTML("beforeend",part.map(card).join(""));shown+=part.length;const m=$("more");if(m)m.style.display=shown<res.length?"block":"none"}
 function rerender(){applyHed();if(PD!=null)pdRender();if($("ai")&&$("ai").style.display==="flex")aiRender();const Hh=$("hits");if(Hh){const x=Hh.scrollLeft;Hh.innerHTML=hitItems();Hh.scrollLeft=x}const L=$("list");if(L&&res.length)L.innerHTML=res.slice(0,shown).map(card).join("")}

@@ -117,7 +117,7 @@ h2{font-size:15px;margin:18px 2px 9px;font-weight:700}
 .ph{flex:0 0 72px;width:72px;height:72px;border-radius:3px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
 .ph img{max-width:100%;max-height:100%;object-fit:contain}
 .ph svg{width:30px;height:30px;stroke:#c5d0d4;fill:none;stroke-width:1.4}
-#pd{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:0}
+#pd{position:fixed;inset:0;z-index:13;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:0}
 #pd .pbox{background:#fff;width:100%;max-width:640px;min-height:100%;padding:12px 16px 40px;position:relative}
 #pd .px{position:sticky;top:0;margin-left:auto;display:block;width:40px;height:40px;border:0;background:#fff;font-size:26px;line-height:1;cursor:pointer;color:#111}
 #pd .pimg{display:block;max-width:100%;max-height:340px;margin:0 auto 10px}
@@ -132,6 +132,26 @@ h2{font-size:15px;margin:18px 2px 9px;font-weight:700}
 #pd .small{font-size:12px;color:#5f6b70;line-height:1.5}
 .dlink{display:inline-block;margin-top:4px;font-size:12px;color:#00a8e1;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .nmb{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+#aiBtn{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8;background:#00a8e1;color:#fff;border:0;border-radius:24px;padding:12px 16px;font:600 14px/1 inherit;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#ai{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.5);display:none;justify-content:center}
+#ai .abox{background:#fff;width:100%;max-width:560px;height:100%;display:flex;flex-direction:column}
+#ai .ahd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700}
+#ai .ahd small{display:block;font-weight:400;color:#5f6b70;font-size:12px}
+#ai .ahd button{border:0;background:none;font-size:26px;cursor:pointer;line-height:1}
+#aiLog{flex:1;overflow:auto;padding:12px 14px;background:#f6f8f9}
+.am{max-width:88%;margin:0 0 10px;padding:10px 12px;border-radius:3px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.am.u{margin-left:auto;background:#00a8e1;color:#fff}
+.am.a{background:#fff;border:1px solid var(--line)}
+.am .ai-it{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:8px;margin:8px 0 2px;background:#fff;white-space:normal}
+.am .ai-it img{width:44px;height:44px;object-fit:contain}
+.am .ai-it .t{flex:1;font-size:13px;line-height:1.3}
+.am .ai-it .t b{display:block}
+.am .ai-it .add,.am .ai-it .qty{flex:none}
+#ai form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#ai textarea{flex:1;resize:none;height:44px;padding:10px;border:1.5px solid var(--line);border-radius:3px;font:inherit;font-size:16px}
+#ai form button{background:#00a8e1;color:#fff;border:0;padding:0 16px;font-weight:700;border-radius:3px;cursor:pointer}
+.aiq{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.aiq button{border:1px solid #00a8e1;background:#fff;color:#007fab;padding:6px 10px;border-radius:16px;font-size:13px;cursor:pointer}
 #zoom{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
 #zoom img{max-width:100%;max-height:75vh;background:#fff;border-radius:3px}
 #zoom div{color:#fff;font-size:14px;margin-top:12px;text-align:center;max-width:480px}
@@ -273,7 +293,7 @@ b,strong,h1,h2,h3,.pr,.logo{font-weight:600}
 <div id="pop"><div class="pb" id="pb"></div></div>
 <div id="cart"><div class="wrap"><div class="ct" id="ct"></div><button class="go" id="go">Оформити →</button></div></div>
 <div id="sheet"><div class="box wrap" id="box"></div></div>
-<div id="toast"></div><div id="zoom"></div><div id="pd"></div>
+<div id="toast"></div><div id="zoom"></div><div id="pd"></div><button id="aiBtn" data-aio="1">💬 Консультант</button><div id="ai"></div>
 <script>
 const CFG={"mode": "b2c", "imgBase": "img/", "b2b": false, "free": 1500, "orderUrl": "https://script.google.com/macros/s/AKfycbz4vVoMzbp10OM-kh-cPI-t0v1CLNmdJnCttSaAcEfj22UvGRuj5p461jQLgNMM-dZ0/exec", "upsell": {"start": "2027-01-01", "maxGap": 350, "match": "Sport"}, "gifts": [{"from": 1500, "text": "зубна щітка Apriori — модель і колір на наш вибір (акція до 31 грудня, кількість обмежена)", "short": "щітка Apriori", "until": "2026-12-31"}, {"from": 2500, "text": "крем для рук Deeply (30 мл) — вид на наш вибір", "short": "крем Deeply", "until": "2027-02-28"}], "pixel": "1470465421734415", "hero": {"k": "Професійна косметика", "t": "Догляд для волосся, обличчя і нігтів", "s": "{n} від офіційних імпортерів. Безкоштовна доставка від 1 500 ₴ по всій Україні.", "pics": ["Moroccanoil", "Deeply", "Lumene"]}, "ship": "Відправляємо протягом 1–5 робочих днів після підтвердження замовлення — точний строк повідомимо, коли підтверджуватимемо замовлення.", "trust": [["shield", "Оригінал", "від офіційних імпортерів"], ["bag", "Оплата при отриманні", "або на рахунок"], ["truck", "Доставка 0 ₴", "від 1 500 ₴"], ["ret", "Гарантія якості", "обмін браку за наш рахунок"]], "hits": [], "ann": [{"t": "Безкоштовна доставка <b>від 1 500 ₴</b> по всій Україні"}, {"t": "PNB: <b>−25% на прозорі бази й топи</b> 8 і 30 мл · 21–31.12", "from": "2026-12-21", "until": "2026-12-31"}, {"t": "Emmebi: <b>−20% на весь догляд</b> від 2 одиниць · до 31.12", "until": "2026-12-31"}, {"t": "До 31.12 — щітка Apriori у подарунок від 1 500 ₴", "until": "2026-12-31"}, {"t": "Від 2 500 ₴ — крем для рук Deeply у подарунок", "until": "2027-02-28"}], "seller": {"name": "ФОП Бойко Ганна Миколаївна", "code": "3548309308", "addr": "м. Ужгород", "email": "", "phone": "099 016 75 41", "hours": "Пн–Пт 9:00–18:00, Сб 10:00–14:00. Замовлення на сайті — цілодобово"}, "foot": "Ціни роздрібні, у гривнях.", "date": "10.12.2026", "footT": "Професійна косметика для волосся, обличчя і нігтів від офіційних імпортерів."};
 function px(ev,d){try{if(window.fbq)fbq("track",ev,d)}catch(e){}}
@@ -373,6 +393,7 @@ function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh
   let h=`<div class="pbox"><button class="px" data-pdx="1" aria-label="Закрити">×</button>${r.img?`<img class="pimg" src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="br">${esc(r.b)}</div><h3>${esc(r.n)}</h3>${r.v?`<span class="vol">${esc(r.v)}</span>`:""}
   <div class="prow"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div>`;
   if(CFG.b2b&&r.rrp)h+=`<div class="small">Роздрібна ціна (РРЦ) ${fmt(r.rrp)} · ваш заробіток ${fmt(r.rrp-r.p)}</div>`;
+  h+=`<button class="dlink" style="margin-top:10px;font-size:14px" data-aiask="${r.id}">💬 Запитати консультанта про цей товар</button>`;
   if(!e)h+=`<p class="small" style="margin-top:20px">${D0===null?"Опис зараз недоступний.":"Завантажуємо опис…"}</p>`;
   else{const ch=e.c||[],get=k=>(ch.find(x=>x[0]===k)||[])[1];
     let use=[],inci="",main=[];if(e.t)e.t.split(/\n\s*\n/).forEach(p=>{const s=p.trim();const lat=(s.match(/[A-Za-z]/g)||[]).length,cyr=(s.match(/[А-Яа-яІіЇїЄєҐґ]/g)||[]).length,com=(s.match(/,/g)||[]).length;
@@ -385,8 +406,50 @@ function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh
     if(CFG.b2b&&e.bc)h+=`<p class="small" style="margin-top:14px">Штрихкод: ${esc(e.bc)}</p>`;
     const w=get("Застереження");if(w)h+=`<h4>Застереження</h4><p class="small">${esc(w)}</p>`}
   $("pd").innerHTML=h+`</div>`}
+// ===== AI-консультант =====
+let AIX=null,AIH=[],AIBUSY=false;
+const AI_INTRO={b2c:"Вітаю! Я консультант AVANTI. Підкажу, що підійде саме вам: напишіть тип волосся чи шкіри і що хочете покращити.",
+ b2b:"Вітаю! Я консультант AVANTI для салонів і майстрів. Допоможу підібрати засоби для роботи і для продажу клієнтам, покажу ціну для салону, РРЦ і ваш заробіток.",
+ shop:"Вітаю! Я консультант AVANTI для магазинів. Допоможу підібрати асортимент, покажу вашу ціну, РРЦ і заробіток."};
+const AI_Q={b2c:["Сухе пошкоджене волосся","Від випадіння волосся","Догляд за фарбованим","Тонкий тональний крем"],
+ b2b:["Акції цього місяця","Засоби для блонду","Відновлення після фарбування","Бази й топи PNB"],
+ shop:["Акції цього місяця","Догляд від випадіння волосся","Засоби для фарбованого волосся","Бази й топи для манікюру"]};
+function aiOpen(){const A=$("ai");if(!A.innerHTML)A.innerHTML=`<div class="abox"><div class="ahd"><div>Консультант AVANTI<small>Відповідає AI на основі описів наших товарів</small></div><button data-aix="1" aria-label="Закрити">×</button></div><div id="aiLog"></div><form id="aiF"><textarea id="aiT" placeholder="Напишіть питання…"></textarea><button>➤</button></form></div>`;
+  A.style.display="flex";document.body.style.overflow="hidden";if(!AIH.length)aiRender();$("aiF").onsubmit=e=>{e.preventDefault();aiSend($("aiT").value)};
+  $("aiT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiSend($("aiT").value)}};
+  if(!AIX)fetch("ai.json").then(x=>x.json()).then(j=>{AIX=j}).catch(()=>{AIX={}})}
+function aiClose(){$("ai").style.display="none";document.body.style.overflow=""}
+function aiItems(txt){const ids=[...new Set((txt.match(/\[\[(\d+)\]\]/g)||[]).map(x=>+x.slice(2,-2)).filter(i=>byId[i]))];const all=ids.length>1&&ids.some(i=>!cart[i])?`<button class="add" style="margin-top:8px;width:100%" data-aiall="${ids.join(",")}">+ Додати все в кошик (${ids.length})</button>`:"";return aiItems0(txt)+all}
+function aiItems0(txt){return esc(txt).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(\d+)\]\]/g,(m,id)=>{const r=byId[+id];if(!r)return"";const q=cart[r.id]||0;
+  return `<div class="ai-it">${r.img?`<img src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div>`})}
+function aiRender(){const L=$("aiLog");if(!L)return;let h=`<div class="am a">${esc(AI_INTRO[CFG.mode]||AI_INTRO.b2c)}</div>`;
+  if(!AIH.length)h+=`<div class="aiq">${(AI_Q[CFG.mode]||AI_Q.b2c).map(q=>`<button data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+  AIH.forEach(m=>{h+=`<div class="am ${m.r}">${m.r==="a"?aiItems(m.t):esc(m.t)}</div>`});if(AIBUSY)h+=`<div class="am a">Підбираю…</div>`;L.innerHTML=h;L.scrollTop=L.scrollHeight}
+function aiStem(w){return w.length>5?w.slice(0,Math.max(4,w.length-2)):w}
+const AI_SYN=[[/сух|пересуш|ламк|січен|посічен/,"зволож живлен віднов"],[/випад|облис|рідке|рідк/,"випад ріст зміцн шкір голов"],[/фарбов|колір|колор|тонув/,"фарбов колір блиск"],[/жирн|салит/,"жирн очищ балан"],[/лупа|лупи|свербі|себор/,"лупа шкір голов заспок"],[/блонд|освітл|жовтизн|сивин|сиве/,"блонд жовт срібл освітл"],[/кучер|хвиляст|локон/,"кучер локон"],[/об.?єм|пишн|тонк/,"об'єм тонк"],[/пушит|пухнаст|неслухн/,"розгладж пушит"],[/термо|фен|праск|утюж/,"термозахист"],[/тонал|тоналк|крем.?пудр/,"тональн"],[/туш|вії/,"туш вії"],[/губ|помад/,"помад губ"],[/шкір.*облич|облич|зморшк|акне|прищ|пор/,"облич шкір"],[/спф|spf|сонц/,"spf сонц"],[/рук|кутикул|нігт|манік/,"рук нігт кутикул"],[/гель.?лак|база|баз[иу]|топ/,"гель-лак база топ"],[/подар|набір|набор/,"набір подарун"],[/чолов|бород/,"чолов бород"]];
+function aiExpand(q){let x=q.toLowerCase();AI_SYN.forEach(([re,add])=>{if(re.test(x))x+=" "+add});return x}
+function aiCands(q){q=aiExpand(q);const W=(q.toLowerCase().replace(/[’'ʼ]/g,"'").match(/[a-zа-яіїєґ0-9']{3,}/gi)||[]).map(aiStem).filter(w=>!["для","або","яке","який","яка","щоб","мене","мені","мій","моє","треба","потрібн","порад","підбер","хочу","можна","ваш","вас","дуже","так","тако"].some(s=>w.startsWith(s)));
+  const sc=[];rows.forEach(r=>{const ix=AIX&&AIX[r.c1]?AIX[r.c1].toLowerCase():"";let s=0;W.forEach(w=>{if(r.k.includes(w))s+=3;if(ix&&ix.includes(w))s+=1});if(s>0){if(r.ds)s+=1;if(r.pm!=null)s+=0.5;if(CFG.mode==="b2c"&&r.p>2500)s-=1;sc.push([s,r])}});
+  sc.sort((a,b)=>b[0]-a[0]);return sc.slice(0,32).map(x=>x[1])}
+function aiLine(r){const ix=AIX&&AIX[r.c1]?" — "+AIX[r.c1].slice(0,330):"";const pm=r.pm!=null?` [акція: ${PM[r.pm].t} до ${ddmm(PM[r.pm].to)}]`:"";
+  return `[[${r.id}]] ${r.b} ${r.n}${r.v?" ("+r.v+")":""} — ${fmt(r.p).replace(/\u00a0/g," ")}${CFG.b2b&&r.rrp?`, РРЦ ${Math.round(r.rrp)} ₴`:""}${r.old?`, було ${Math.round(r.old)} ₴`:""}${pm}${ix}`}
+async function aiSend(q){q=(q||"").trim();if(!q||AIBUSY)return;if(AIH.filter(m=>m.r==="u").length>=30){toast("Ліміт повідомлень вичерпано — напишіть нам у Viber");return}
+  $("aiT").value="";if(!AIH.length)px("Contact",{content_name:"AI-консультант"});AIH.push({r:"u",t:q.slice(0,800)});AIBUSY=true;aiRender();
+  if(!AIX){try{AIX=await (await fetch("ai.json")).json()}catch(e){AIX={}}}
+  const prev=AIH.filter(m=>m.r==="u").slice(-2).map(m=>m.t).join(" ");let C=aiCands(q);
+  if(/акці|знижк|розпрод/i.test(q)){const P=rows.filter(r=>r.pm!=null||r.old);C=[...new Set(P.slice(0,32).concat(C))].slice(0,32)}if(C.length<8)C=[...new Set(C.concat(aiCands(prev)))].slice(0,32);
+  const T0=totals(),inC=Object.keys(cart).map(id=>byId[id]).filter(Boolean);
+  let ctx=inC.length?`Кошик клієнта: ${inC.length} поз. на ${Math.round(T0.s)} ₴ — ${inC.slice(0,8).map(r=>r.b+" "+r.n).join("; ")}.`:"Кошик порожній.";
+  if(CFG.free){const g=CFG.free-T0.s;ctx+=g>0?` До безкоштовної доставки бракує ${Math.round(g)} ₴ (безкоштовно від ${CFG.free} ₴).`:" Безкоштовна доставка вже є."}
+  (CFG.gifts||[]).filter(x=>!x.until||TODAY<=x.until).forEach(x=>{const g=x.from-T0.s;ctx+=` Подарунок від ${x.from} ₴: ${x.short}${x.until?" (до "+ddmm(x.until)+")":""}${g>0?` — бракує ${Math.round(g)} ₴`:" — вже отримує"}.`});
+  inC.forEach(r=>{if(!C.includes(r))C.push(r)});
+  const cat=C.map(aiLine).join("\n");const cab=ME?`Клієнт увійшов у кабінет (${ME.lvl}); ціни в списку — його особисті.`:"";
+  try{const res=await fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({chat:1,mode:CFG.mode,cab:cab,ctx:ctx,cat:cat,msgs:AIH.slice(-10).map(m=>({r:m.r,t:m.t}))})});
+    const j=await res.json();AIBUSY=false;if(j.ok)AIH.push({r:"a",t:j.text});else AIH.push({r:"a",t:j.e==="limit"?"Консультант на сьогодні вичерпав ліміт відповідей. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||""):"Консультант зараз недоступний. Напишіть нам, будь ласка, у Viber або Telegram: "+(CFG.seller&&CFG.seller.phone||"")})}
+  catch(e){AIBUSY=false;AIH.push({r:"a",t:"Не вдалося з'єднатися. Спробуйте ще раз або напишіть нам у Viber: "+(CFG.seller&&CFG.seller.phone||"")})}
+  aiRender()}
 function more(){applyHed();const part=res.slice(shown,shown+STEP);const L=$("list");if(L)L.insertAdjacentHTML("beforeend",part.map(card).join(""));shown+=part.length;const m=$("more");if(m)m.style.display=shown<res.length?"block":"none"}
-function rerender(){applyHed();if(PD!=null)pdRender();const Hh=$("hits");if(Hh){const x=Hh.scrollLeft;Hh.innerHTML=hitItems();Hh.scrollLeft=x}const L=$("list");if(L&&res.length)L.innerHTML=res.slice(0,shown).map(card).join("")}
+function rerender(){applyHed();if(PD!=null)pdRender();if($("ai")&&$("ai").style.display==="flex")aiRender();const Hh=$("hits");if(Hh){const x=Hh.scrollLeft;Hh.innerHTML=hitItems();Hh.scrollLeft=x}const L=$("list");if(L&&res.length)L.innerHTML=res.slice(0,shown).map(card).join("")}
 function hedU(){let h=0;for(const id in cart){const r=byId[id];if(r&&r.hb)h+=cart[id]}return h}
 function applyHed(){const h=hedU(),k=h>=100?0.70:h>=10?0.82:0.91;rows.forEach(r=>{if(r.hb&&CFG.b2b)r.p=Math.round(r.hb*k)});
   if(!CFG.b2b){const gq={};for(const id in cart){const r=byId[id];if(r&&r.pm!=null&&PM[r.pm].tiers)gq[r.pm]=(gq[r.pm]||0)+cart[id]}
@@ -512,6 +575,11 @@ document.body.addEventListener("click",e=>{const b=e.target.closest("button");if
   if(d.scroll){const t=d.scroll;if(!isHome())goHome();setTimeout(()=>{const x=$(t);if(x)x.scrollIntoView({block:"start"})},isHome()?0:300);return}
   if(b.classList.contains("tile"))go({t:+d.t,b:view.b});
   else if(d.gohome)goHome();
+  else if(d.aio!=null){aiOpen();const bb=$("aiBub");if(bb)bb.remove()}
+  else if(d.aiall!=null){d.aiall.split(",").forEach(i=>{const r=byId[+i];if(r&&!cart[r.id])cart[r.id]=1});save();rerender();bar();toast("Додано в кошик")}
+  else if(d.aiask!=null){const r=byId[+d.aiask];closePd();aiOpen();if(r)aiSend(`Розкажіть про ${r.b} ${r.n}${r.v?" ("+r.v+")":""}: кому підійде, як застосовувати і з чим поєднати?`)}
+  else if(d.aix!=null){aiClose()}
+  else if(d.aiq!=null){aiSend(d.aiq)}
   else if(d.pd!=null){openPd(+d.pd)}
   else if(d.pdx!=null){closePd()}
   else if(d.z!=null){const r=byId[d.z];const z=$("zoom");z.innerHTML=`<img src="${CFG.imgBase}${r.img}.webp"><div>${esc(r.b)} · ${esc(r.n)}${r.v?" · "+esc(r.v):""}<br><b>${fmt(r.p)}</b></div>`;z.style.display="flex"}
@@ -533,7 +601,9 @@ document.body.addEventListener("click",e=>{const b=e.target.closest("button");if
   else if(b.id==="go"){readForm();sheet();px("InitiateCheckout",{value:totals().s,currency:"UAH"})}
 });
 $("zoom").addEventListener("click",()=>{$("zoom").style.display="none"});
-$("pd").addEventListener("click",e=>{if(e.target.id==="pd")closePd()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&PD!=null)closePd()});
+$("pd").addEventListener("click",e=>{if(e.target.id==="pd")closePd()});$("ai").addEventListener("click",e=>{if(e.target.id==="ai")aiClose()});
+setTimeout(()=>{try{if(CFG.mode!=="b2c"||sessionStorage.getItem("aiBub")||$("ai").style.display==="flex"||$("sheet").style.display==="flex")return;sessionStorage.setItem("aiBub","1")}catch(e){return}
+  const d=document.createElement("button");d.id="aiBub";d.dataset.aio="1";d.textContent="Допомогти підібрати догляд? Напишіть 👋";d.style.cssText="position:fixed;right:14px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:8;background:#fff;color:#111;border:1px solid #00a8e1;padding:10px 12px;font:inherit;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;max-width:240px;text-align:left";document.body.appendChild(d);setTimeout(()=>d.remove(),15000)},30000);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&PD!=null)closePd()});
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"){readForm();$("sheet").style.display="none"}});
 let tm;$("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{const q=e.target.value.trim();if(q){if(view.q){view.q=q;list()}else go({q,b:view.b})}else if(view.q){history.back()}},250)});
 /* ===== Новий вигляд: банер, переваги, меню, сторінки, підвал, оголошення, спливаюче вікно ===== */

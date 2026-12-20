@@ -322,6 +322,17 @@ body{font-family:var(--hf)}
 .ptabs button{flex:none;border:0;background:none;padding:11px 12px;font:500 14px var(--hf);color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .ptabs button.on{color:var(--ink);border-bottom-color:var(--blue);font-weight:600}
 .prel{margin-top:24px}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 10px}
+.flt select{height:38px;border:1px solid var(--line);border-radius:3px;padding:0 26px 0 10px;font:500 13px var(--hf);color:var(--ink);-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1111' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center/14px;min-width:0}
+.flt select:only-child{grid-column:1/-1}
+.stl{font-size:12px;color:var(--mut);margin-top:3px}.stl span,.st{color:#f5a623;letter-spacing:1px}
+.rvav{font-size:15px;margin-bottom:8px}.rvav b{font-size:22px;margin-right:4px}
+.rv{border-top:1px solid var(--line);padding:12px 0}.rvh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.rvh small{color:var(--mut);margin-left:auto}
+.rvb{font-size:12px;color:var(--ok);margin:3px 0 6px}.rv p{margin:0!important}
+.rvbtn{background:#fff!important;color:var(--ink)!important;border:1px solid var(--ink)!important;width:100%;margin-top:6px}
+.rvf{display:flex;flex-direction:column;gap:8px;margin-top:8px}.rvf input,.rvf textarea{border:1px solid var(--line);border-radius:3px;padding:10px;font:inherit;font-size:16px}
+.rvs{display:flex;gap:4px}.rvs button{border:0;background:none;font-size:30px;line-height:1;color:#d5dadc;padding:0 2px}.rvs button.on{color:#f5a623}
+.rvok{background:var(--soft);padding:12px;border-radius:3px;font-size:14px}
 .vols{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .vols button{border:1px solid var(--line);background:#fff;font:500 12px/1 var(--hf);padding:7px 9px;border-radius:3px;color:var(--ink)}
 .vols button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
@@ -384,10 +395,15 @@ const DSET=new Set(D.ds||[]);const rows=D.r.map((r,i)=>{let n=r[1],v="";const m=
 const bi=b=>{const i=ORDER.indexOf(b);return i<0?99:i};rows.sort((a,b)=>((a.img?0:1)-(b.img?0:1))||(bi(a.b)-bi(b.b)));
 const byId={};rows.forEach(r=>byId[r.id]=r);
 (CFG.hits||[]).forEach(h=>{const re=new RegExp(h.re,"i");rows.forEach(r=>{if(re.test(r.b+" "+r.n)&&(!h.v||r.v===h.v))r.hit=1})});
-const GK={};rows.forEach(r=>{if(!r.v)return;const k=r.b+"|"+r.n.toLowerCase();(GK[k]=GK[k]||[]).push(r)});
+const GK={};rows.forEach(r=>{if(!r.v||CFG.mode!=="b2c")return;const k=r.b+"|"+r.n.toLowerCase();(GK[k]=GK[k]||[]).push(r)});
 const vnum=v=>{const m=String(v).replace(",",".").match(/\d+(\.\d+)?/);let x=m?parseFloat(m[0]):0;if(/(^|[\d\s])(l|л)\.?$/i.test(String(v).trim()))x*=1000;return x};
 for(const k in GK){let a=GK[k];if(a.length<2)continue;const sv=new Set();a=a.sort((x,y)=>vnum(x.v)-vnum(y.v)).filter(x=>{const t=x.v.toLowerCase().replace(/\s|\./g,"");if(sv.has(t))return false;sv.add(t);return true});if(a.length<2)continue;const ids=a.map(y=>y.id);GK[k].forEach(x=>{x.gk=k;x.gv=ids})}
-const GSEL={};
+const GSEL={};let FLT={t:null,p:0},BASE=[];
+const PB=[["Будь-яка ціна",0,1e9],["До 300 ₴",0,300],["300–600 ₴",300,600],["600–1 000 ₴",600,1000],["Від 1 000 ₴",1000,1e9]];
+function applyFlt(){const b=PB[FLT.p]||PB[0];res=BASE.filter(r=>(FLT.t==null||r.t===FLT.t)&&r.p>=b[1]&&r.p<b[2]);sortRes()}
+function fltHtml(){const ts=[...new Set(BASE.map(r=>r.t))].sort((a,b)=>a-b);const cat=view.t==null&&ts.length>1?`<select id="fT" aria-label="Категорія"><option value="">Усі категорії</option>${ts.map(t=>`<option value="${t}"${FLT.t===t?" selected":""}>${esc(D.t[t])}</option>`).join("")}</select>`:"";
+  return `<div class="flt">${cat}<select id="fP" aria-label="Ціна">${PB.map((x,i)=>`<option value="${i}"${FLT.p===i?" selected":""}>${x[0]}</option>`).join("")}</select></div>`}
+function relist(){const L=$("list");if(!L)return;const n=Math.max(shown,STEP);const part=res.slice(0,n);L.innerHTML=part.length?part.map(card).join(""):`<div class="empty">Нічого не знайшли з такими фільтрами.</div>`;shown=part.length;const m=$("more");if(m)m.style.display=shown<res.length?"block":"none";const c=document.querySelector(".count");if(c)c.textContent=res.length?"Товарів: "+res.length:""}
 function volHtml(r){if(!r.gv)return r.v?`<span class="vol">${esc(r.v)}</span>`:"";return `<div class="vols">${r.gv.map(id=>`<button data-gv="${id}" class="${id===r.id?"on":""}">${esc(byId[id].v)}</button>`).join("")}</div>`}
 const RANK=CFG.rank||{};const popR=r=>RANK[r.c1]||1e6;
 let SORT="pop",LV=CFG.mode==="b2c"?"g":"l";try{SORT=localStorage.getItem("av_sort")||SORT;LV=localStorage.getItem("av_lv_"+CFG.mode)||LV}catch(e){}
@@ -396,7 +412,9 @@ function sortRes(){const by={pop:(a,b)=>((a.img?0:1)-(b.img?0:1))||(popR(a)-popR
 const ICG='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>';
 const ICL='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="3"/><rect x="3" y="10.5" width="18" height="3"/><rect x="3" y="17" width="18" height="3"/></svg>';
 function hbHtml(r){const a=[];if(r.hit)a.push('<span class="hb">ХІТ</span>');if(r.pm!=null||r.old)a.push('<span class="hb pm">АКЦІЯ</span>');return a.length?'<div class="hbs">'+a.join("")+'</div>':""}
-document.body.addEventListener("change",e=>{if(e.target.id==="srt"){SORT=e.target.value;try{localStorage.setItem("av_sort",SORT)}catch(x){}sortRes();const L=$("list");if(L){const n=Math.max(shown,STEP);shown=0;L.innerHTML="";const part=res.slice(0,n);L.innerHTML=part.map(card).join("");shown=part.length;const m=$("more");if(m)m.style.display=shown<res.length?"block":"none"}}});
+document.body.addEventListener("change",e=>{const id=e.target.id;if(id==="srt"){SORT=e.target.value;try{localStorage.setItem("av_sort",SORT)}catch(x){}sortRes();relist()}
+  else if(id==="fT"){FLT.t=e.target.value===""?null:+e.target.value;applyFlt();shown=0;relist()}
+  else if(id==="fP"){FLT.p=+e.target.value;applyFlt();shown=0;relist()}});
 const TD=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const PX=D.px||{},PM=D.pm||[];const pmOn=m=>TD>=m.f&&TD<=m.to;
 rows.forEach(r=>{r.sl=!!r.old;const x=PX[r.id];if(x&&pmOn(PM[x[0]])){r.pm=x[0];r.pf=x[1];r.rp=x[2]||0;r.fx=x[3]||0;if(!CFG.b2b&&r.rp){r.old=r.p;r.p=r.rp}}});
@@ -436,8 +454,8 @@ function list(){
   const title=view.a?"Акції місяця":view.s?"Розпродаж":view.q?`«${esc(view.q)}»`:view.n!=null?NEEDS[view.n][0]:view.t!=null?D.t[view.t]:esc(view.b);
   let h=`<div class="top"><button class="nav" data-back="1">← Назад</button><button class="nav" data-gohome="1">⌂ Головна</button><div class="title">${title}${view.b&&!(view.t==null&&!view.q&&view.n==null&&!view.s)?" · "+esc(view.b):""}</div></div>`;
   {const sn=new Set();res=res.filter(r=>!r.gk||(!sn.has(r.gk)&&sn.add(r.gk)))}
-  sortRes();
-  const tools=res.length>1?`<div class="tools"><select id="srt" aria-label="Сортування">${SORTS.map(([k,t])=>`<option value="${k}"${k===SORT?" selected":""}>${t}</option>`).join("")}</select><div class="vw"><button data-vw="g" class="${LV==="g"?"on":""}" aria-label="Плиткою">${ICG}</button><button data-vw="l" class="${LV==="l"?"on":""}" aria-label="Списком">${ICL}</button></div></div>`:"";
+  BASE=res.slice();applyFlt();
+  const tools=BASE.length>1?`<div class="tools"><select id="srt" aria-label="Сортування">${SORTS.map(([k,t])=>`<option value="${k}"${k===SORT?" selected":""}>${t}</option>`).join("")}</select><div class="vw"><button data-vw="g" class="${LV==="g"?"on":""}" aria-label="Плиткою">${ICG}</button><button data-vw="l" class="${LV==="l"?"on":""}" aria-label="Списком">${ICL}</button></div></div>${fltHtml()}`:"";
   h+=`<div class="count">${res.length?"Товарів: "+res.length:""}</div>${tools}<div id="list" class="${LV==="g"?"grid":""}"></div><button id="more">Показати ще</button>`;
   $("main").innerHTML=h;shown=0;
   if(!res.length)$("list").innerHTML=`<div class="empty">Такого не знайшли.<br>Напишіть нам — підберемо схожий засіб або замовимо потрібний.<br><br><button class="add" data-help="1">Написати нам</button></div>`;
@@ -448,16 +466,31 @@ function card(r){if(r.gk&&GSEL[r.gk]!=null)r=byId[GSEL[r.gk]];const q=cart[r.id]
   const bnote=r.bx&&CFG.box?`<div class="rrp" style="color:var(--ok)">🎁 Від ${CFG.box.qty} шт. цієї позиції — −${CFG.box.pct}% від базової ціни</div>`:"";
   const hnote=r.hb&&CFG.b2b?`<div class="rrp">Hedonic: від 10 шт. у замовленні — −18%, від 100 шт. — −30% від базової ціни</div>`:"";
   const badge=r.old?`<span class="badge">−${Math.round((1-r.p/r.old)*100)}%</span>`:"";
-  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div></div>`}
-let PD=null,PDT=0;const DESC={};
-function closePd(){PD=null;$("pd").style.display="none";document.body.style.overflow=""}
-function openPd(id){const r=byId[id];if(!r)return;PD=id;PDT=0;$("pd").style.display="flex";document.body.style.overflow="hidden";pdRender();$("pd").scrollTop=0;
+  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div></div>`}
+let PD=null,PDT=0,REVS=null,REVL=0,REVF=0;const DESC={};
+function revLoad(){if(REVL||!CFG.orderUrl)return;REVL=1;aiPost({revs:1}).then(j=>{REVS=(j&&j.d)||{};if(PD!=null)pdRender();rerender()}).catch(()=>{REVS={}})}
+const starS=n=>"★★★★★".slice(0,Math.round(n))+"☆☆☆☆☆".slice(0,5-Math.round(n));
+function revOf(r){return (REVS&&r.c1&&REVS[r.c1])||[]}
+function starLine(r){const a=revOf(r);if(!a.length)return"";const av=a.reduce((s,x)=>s+x[0],0)/a.length;return `<div class="stl"><span>${starS(av)}</span> ${a.length}</div>`}
+function revHtml(r){const a=revOf(r);let h=`<div class="prel rev"><h4>Відгуки${a.length?" · "+a.length:""}</h4>`;
+  if(a.length){const av=a.reduce((s,x)=>s+x[0],0)/a.length;h+=`<div class="rvav"><b>${av.toFixed(1).replace(".",",")}</b> <span class="st">${starS(av)}</span></div>`+a.map(x=>`<div class="rv"><div class="rvh"><b>${esc(x[1])}</b><span class="st">${starS(x[0])}</span><small>${esc(x[3]||"")}</small></div><p>${esc(x[2])}</p></div>`).join("")}
+  else h+=`<p class="small">Поки немає відгуків. Купували цей товар? Розкажіть іншим, як він вам.</p>`;
+  if(REVF===2)h+=`<div class="rvok">Дякуємо за відгук! Він з'явиться тут після перевірки.</div>`;
+  else if(REVF===1)h+=`<form class="rvf" id="rvf"><div class="rvs">${[1,2,3,4,5].map(i=>`<button type="button" data-rs="${i}" class="${(REVF_R||0)>=i?"on":""}">★</button>`).join("")}</div><input name="n" maxlength="40" placeholder="Ваше ім'я та місто" required><textarea name="t" maxlength="1000" rows="4" placeholder="Що сподобалось, кому порадите?" required></textarea><button class="add" type="submit">Надіслати відгук</button></form>`;
+  else h+=`<button class="add rvbtn" data-rvf="1">Залишити відгук</button>`;
+  return h+`</div>`}
+let REVF_R=5;
+document.body.addEventListener("submit",e=>{if(e.target.id!=="rvf")return;e.preventDefault();const r=byId[PD];if(!r)return;const f=e.target,n=f.n.value.trim(),t=f.t.value.trim();if(n.length<2||t.length<5){toast("Напишіть ім'я і кілька слів про товар");return}
+  const bt=f.querySelector("button[type=submit]");bt.disabled=true;bt.textContent="Надсилаємо…";
+  aiPost({review:{c:r.c1,p:r.b+" "+r.n+(r.v?" ("+r.v+")":""),r:REVF_R,n:n,t:t,m:CFG.mode}}).then(()=>{REVF=2;pdRender()}).catch(()=>{bt.disabled=false;bt.textContent="Надіслати відгук";toast("Не вдалося надіслати. Спробуйте ще раз")})});
+function closePd(){try{const u=new URL(location.href);if(u.searchParams.has("p")){u.searchParams.delete("p");history.replaceState(history.state,"",u)}}catch(e){}PD=null;$("pd").style.display="none";document.body.style.overflow=""}
+function openPd(id){const r=byId[id];if(!r)return;PD=id;PDT=0;REVF=0;if(r.c1)try{const u=new URL(location.href);u.searchParams.set("p",r.c1);history.replaceState(history.state,"",u)}catch(e){}revLoad();$("pd").style.display="flex";document.body.style.overflow="hidden";pdRender();$("pd").scrollTop=0;
   px("ViewContent",{content_name:r.b+" "+r.n,value:r.p,currency:"UAH"});
   const sh=r.c1%16;if(r.c1&&!DESC[sh]){DESC[sh]="…";fetch("desc/"+sh+".json").then(x=>x.json()).then(j=>{DESC[sh]=j;if(PD===id)pdRender()}).catch(()=>{DESC[sh]=null;if(PD===id)pdRender()})}}
 function pdText(t){return t.split(/\n\s*\n/).map(p=>{const L=p.split("\n").map(s=>s.trim()).filter(Boolean);if(L.length&&L.every(s=>/^[-•–]\s/.test(s)))return"<ul>"+L.map(s=>"<li>"+esc(s.replace(/^[-•–]\s*/,""))+"</li>").join("")+"</ul>";
   let h="",ul=[];L.forEach(s=>{if(/^[-•–]\s/.test(s))ul.push("<li>"+esc(s.replace(/^[-•–]\s*/,""))+"</li>");else{if(ul.length){h+="<ul>"+ul.join("")+"</ul>";ul=[]}h+="<p>"+esc(s)+"</p>"}});if(ul.length)h+="<ul>"+ul.join("")+"</ul>";return h}).join("")}
 function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh=r.c1%16,D0=DESC[sh],e=D0&&D0!=="…"?D0[String(r.c1)]||{}:null;
-  let h=`<div class="pbox"><button class="px" data-pdx="1" aria-label="Закрити">×</button>${r.img?`<img class="pimg" src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="br">${esc(r.b)}</div><h3>${esc(r.n)}</h3>${volHtml(r)}
+  let h=`<div class="pbox"><button class="px" data-pdx="1" aria-label="Закрити">×</button>${r.img?`<img class="pimg" src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="br">${esc(r.b)}</div><h3>${esc(r.n)}</h3>${starLine(r)}${volHtml(r)}
   <div class="prow"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div>`;
   if(CFG.b2b&&r.rrp)h+=`<div class="small">Роздрібна ціна (РРЦ) ${fmt(r.rrp)} · ваш заробіток ${fmt(r.rrp-r.p)}</div>`;
   h+=`<button class="dlink" style="margin-top:10px;font-size:14px" data-aiask="${r.id}">💬 Запитати консультанта про цей товар</button>`;
@@ -473,7 +506,7 @@ function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh
     if(ing||inci)S.push(["Склад",(ing?`<p>${esc(ing)}</p>`:"")+(inci?`<h4>Повний склад (INCI)</h4><p class="small">${esc(inci)}</p>`:"")]);
     if(S.length){if(PDT>=S.length)PDT=0;h+=`<div class="ptabs">${S.map((x,i)=>`<button data-pdt="${i}" class="${i===PDT?"on":""}">${x[0]}</button>`).join("")}</div><div class="ptab">${S[PDT][1]}</div>`}
     if(CFG.b2b&&e.bc)h+=`<p class="small" style="margin-top:14px">Штрихкод: ${esc(e.bc)}</p>`}
-  h+=pdRel(r);
+  h+=revHtml(r)+pdRel(r);
   $("pd").innerHTML=h+`</div>`}
 const GENW=new Set("shampoo mask cream conditioner treatment spray oil serum gel mascara lotion ml base top color the for hair mini new black brown and with balm fluid powder tonic toner scrub peeling primer".split(" "));
 function serW(r){const w=[];for(const t of r.n.split(/\s+/)){if(/[А-Яа-яІіЇїЄєҐґ]/.test(t))break;const x=t.toLowerCase().replace(/[^a-z0-9+&'-]/g,"");if(!x||/\d/.test(x)||GENW.has(x))continue;w.push(x)}return w.slice(0,w.length>=4?3:2)}
@@ -674,7 +707,7 @@ function submit(text){px("Purchase",{value:totals().s,currency:"UAH"});
    .then(()=>{cart={};form.man=0;save();bar();$("box").innerHTML=`<div class="done"><b>Дякуємо! 🤍</b>Замовлення <b style="display:inline">№ ${num}</b> прийнято.<br><br>${next}<br><br><button class="add" data-close="1">Готово</button></div>`;rerender()})
    .catch(()=>viaDirect(text))}
 let depth=0;
-function go(v,push=true){view=Object.assign({t:null,b:null,q:"",n:null,s:0,a:0},v);if(push){history.pushState(view,"");depth++}isHome()?home():list();strip();window.scrollTo(0,0)}
+function go(v,push=true){FLT={t:null,p:0};view=Object.assign({t:null,b:null,q:"",n:null,s:0,a:0},v);if(push){history.pushState(view,"");depth++}isHome()?home():list();strip();window.scrollTo(0,0)}
 function goHome(){$("q").value="";if(depth>0){const d=depth;depth=0;history.go(-d)}else go({},false)}
 window.onpopstate=e=>{const v=e.state||{};depth=Math.max(0,depth-1);$("q").value=v.q||"";go(v,false);if(isHome())depth=0};
 document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -697,6 +730,8 @@ document.body.addEventListener("click",e=>{const b=e.target.closest("button");if
   else if(d.aiq!=null){aiSend(d.aiq)}
   else if(d.vw){LV=d.vw;try{localStorage.setItem("av_lv_"+CFG.mode,LV)}catch(x){}const L=$("list");if(L)L.className=LV==="g"?"grid":"";document.querySelectorAll("[data-vw]").forEach(x=>x.classList.toggle("on",x.dataset.vw===LV))}
   else if(d.pdt!=null){PDT=+d.pdt;pdRender()}
+  else if(d.rvf){REVF=1;pdRender();const f=$("rvf");if(f)f.scrollIntoView({block:"center"})}
+  else if(d.rs){REVF_R=+d.rs;document.querySelectorAll("[data-rs]").forEach(x=>x.classList.toggle("on",+x.dataset.rs<=REVF_R))}
   else if(d.gv!=null){const r=byId[+d.gv];if(r){GSEL[r.gk]=r.id;if(b.closest("#pd"))openPd(r.id);else rerender()}}
   else if(d.pd!=null){openPd(+d.pd)}
   else if(d.pdx!=null){closePd()}
@@ -837,7 +872,8 @@ let cdT;function popInit(){const now=new Date();const P=(CFG.pop||[]).find(p=>!p
 $("pop").addEventListener("click",e=>{if(e.target.id==="pop"){$("pop").style.display="none";clearInterval(cdT)}});
 footHtml();popInit();
 history.replaceState(view,"");home();strip();bar();
-(function(){const p=new URLSearchParams(location.search).get("q");if(p){$("q").value=p;go({q:p})}})();
+(function(){const sp=new URLSearchParams(location.search),p=sp.get("q");if(p){$("q").value=p;go({q:p})}const pc=+sp.get("p");if(pc){const r=rows.find(x=>x.c1===pc);if(r)openPd(r.id)}})();
+setTimeout(revLoad,2500);
 if(CFG.mode==="shop"){(async()=>{let c=new URLSearchParams(location.search).get("k");try{c=c||localStorage.getItem("avanti_code")}catch(e){}if(c&&await cabOpen(c)){if(isHome())home();else list();bar()}})()}
 </script>
 </body>

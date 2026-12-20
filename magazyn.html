@@ -535,6 +535,18 @@ function aiOpen(){const A=$("ai");if(!A.innerHTML)A.innerHTML=`<div class="abox"
   $("aiT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiSend($("aiT").value)}};
   if(!AIX)fetch("ai.json").then(x=>x.json()).then(j=>{AIX=j}).catch(()=>{AIX={}})}
 function aiClose(){aiMicStop();$("ai").style.display="none";document.body.style.overflow=""}
+// Незавершене оформлення: людина ввела телефон, але не надіслала замовлення — повідомлення в Telegram-групу (без черги 1С)
+const ABN={done:0,sent:"",t:0};
+function abnSend(beacon){try{if(ABN.done||!CFG.orderUrl||!Object.keys(cart).length)return;readForm();const ph=(form.phone||"").replace(/\D/g,"");if(ph.length<10||ABN.sent===ph)return;
+  ABN.sent=ph;try{if(sessionStorage.getItem("av_abn")===ph)return;sessionStorage.setItem("av_abn",ph)}catch(e){}
+  const tag={b2c:"🛍 РОЗДРІБ",b2b:"✂️ САЛОН / МАЙСТЕР",shop:"🏪 МАГАЗИН"}[CFG.mode];let t=`⏳ НЕ ЗАВЕРШИЛИ ЗАМОВЛЕННЯ (${tag})\nІм'я: ${form.name||"—"}\nТелефон: ${form.phone}\n\n`;let i=1;
+  for(const id in cart){const r=byId[id];if(r)t+=`${i++}. ${r.b} ${r.n}${r.v?" ("+r.v+")":""} — ${cart[id]} шт. × ${fmt(r.p)}\n`}
+  t+=`\nРазом: ${fmt(totals().s)}\n\nНапишіть у Viber: «Доброго дня! Бачимо, ви обирали товари на сайті AVANTI. Допомогти оформити замовлення? Оплата при отриманні.»`;
+  const body=JSON.stringify({text:t});
+  if(beacon&&navigator.sendBeacon)navigator.sendBeacon(CFG.orderUrl,new Blob([body],{type:"text/plain;charset=utf-8"}));
+  else fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,keepalive:true}).catch(()=>{})}catch(e){}}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="phone"&&!ABN.done){clearTimeout(ABN.t);if((e.target.value||"").replace(/\D/g,"").length>=10)ABN.t=setTimeout(()=>abnSend(0),180000)}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ABN.t)abnSend(1)});
 async function aiPost(o){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:c.signal});const x=await r.text();try{return JSON.parse(x)}catch(e){throw new Error("відповідь «"+x.slice(0,12)+"»")}}catch(e){throw new Error(e.name==="AbortError"?"час очікування":e.message)}finally{clearTimeout(t)}}
 function aiImg(f,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 async function aiPhoto(f){if(AIBUSY)return;if(AIH.filter(m=>m.img).length>=5){toast("Можна надіслати до 5 фото — далі напишіть назву текстом");return}
@@ -694,7 +706,7 @@ function send(){readForm();
 function order1c(num,quick){try{const L=(ME&&ME.c1)||[];const c1=CFG.mode==="shop"&&L.length?(L.length>1&&form.c1&&L.includes(form.c1)?form.c1:L[0]):"";
   const it=[];for(const id in cart){const r=byId[id];if(!r)continue;const base=CFG.b2b&&r.bs?Math.round(r.bs*100)/100:r.p;it.push([r.c1||0,cart[id],Math.round(r.p*100)/100,base,(r.b+" "+r.n+(r.v?" ("+r.v+")":"")).slice(0,150)])}
   return{num:num,mode:CFG.mode,c1:c1,cab:ME?ME.name:"",org:form.org||"",who:form.who||"",name:form.name||"",phone:form.phone||"",city:form.city||"",np:CFG.b2b&&form.dlv==="courier"?(form.street||"")+" "+(form.house||""):(form.np||""),pay:form.pay||"",note:form.note||"",quick:quick?1:0,sum:Math.round(totals().s*100)/100,it:it}}catch(e){return null}}
-function submit(text){px("Purchase",{value:totals().s,currency:"UAH"});
+function submit(text){ABN.done=1;clearTimeout(ABN.t);px("Purchase",{value:totals().s,currency:"UAH"});
   const D=new Date(),p=n=>String(n).padStart(2,"0"),num=`${p(D.getDate())}${p(D.getMonth()+1)}-${p(D.getHours())}${p(D.getMinutes())}`;
   const quick=CFG.mode==="b2c"&&form.quick!==0,b2c=CFG.mode==="b2c",pre=form.pay==="pre";
   text=`🧾 Замовлення № ${num}\n`+text;

@@ -476,9 +476,10 @@ function card(r){if(r.gk&&GSEL[r.gk]!=null)r=byId[GSEL[r.gk]];const q=cart[r.id]
   const rr=CFG.b2b?(r.rrp?`<div class="rrp">Роздрібна ціна (РРЦ) ${fmt(r.rrp)}<br>Ваш заробіток: <b>${fmt(r.rrp-r.p)}</b></div>`:`<div class="rrp">Засіб для роботи в салоні</div>`):"";
   const pnote=r.pm!=null?`<div class="left" style="color:var(--red);font-weight:600">🔥 ${esc(PM[r.pm].t)} · до ${ddmm(PM[r.pm].to)}</div>${CFG.b2b&&r.rp?`<div class="rrp">Роздрібна ціна за акцією бренду: <b style="color:var(--red)">${fmt(r.rp)}</b></div>`:""}`:"";
   const bnote=r.bx&&CFG.box?`<div class="rrp" style="color:var(--ok)">🎁 Від ${CFG.box.qty} шт. цієї позиції — −${CFG.box.pct}% від базової ціни</div>`:"";
+  const fnote=r.fq?`<div class="rrp" style="color:var(--ok)">📦 Від ${r.fqn} шт. цієї позиції (ящик) — ${fmt(r.fq)} за шт.</div>`:"";
   const hnote=r.hb&&CFG.b2b?`<div class="rrp">Hedonic: від 10 шт. у замовленні — −18%, від 100 шт. — −30% від базової ціни</div>`:"";
   const badge=r.old?`<span class="badge">−${Math.round((1-r.p/r.old)*100)}%</span>`:"";
-  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div></div>`}
+  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}${fnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div></div>`}
 let PD=null,PDT=0,REVS=null,REVL=0,REVF=0;const DESC={};
 function revLoad(){if(REVL||!CFG.orderUrl)return;REVL=1;const dbg=location.hash==="#revs";const show=t=>{if(dbg)document.body.insertAdjacentHTML("afterbegin",'<pre style="white-space:pre-wrap;font:13px monospace;background:#fff8c5;padding:12px;margin:0;position:relative;z-index:99">'+esc(t)+'</pre>')};aiPost({revs:1}).then(j=>{REVS=(j&&j.d)||{};show("Відповідь сервера: "+JSON.stringify(j).slice(0,1500));if(PD!=null)pdRender();rerender()}).catch(e=>{REVS={};show("Помилка: "+(e&&e.message||e))})}
 if(location.hash==="#revs")setTimeout(revLoad,300);
@@ -628,6 +629,7 @@ function applyHed(){const h=hedU(),k=h>=100?0.70:h>=10?0.82:0.91;rows.forEach(r=
   const gq={};for(const id in cart){const r=byId[id];if(r&&r.pm!=null&&PM[r.pm].tiers)gq[r.pm]=(gq[r.pm]||0)+cart[id]}
   rows.forEach(r=>{if(r.hb||r.sl)return;if(r.pb==null)r.pb=r.p;let p=r.pb;
     if(CFG.box&&r.bx&&r.bs&&(cart[r.id]||0)>=CFG.box.qty)p=Math.min(p,Math.round(r.bs*(1-CFG.box.pct/100)));
+    if(r.fq&&(cart[r.id]||0)>=r.fqn)p=Math.min(p,r.fq);
     if(r.pm!=null&&r.fx){if(r.fx<p){r.old=p;p=r.fx}else r.old=0}
     else if(r.pm!=null){let f=r.pf||1;const T=PM[r.pm].tiers;if(T){f=1;T.forEach(([q,ff])=>{if((gq[r.pm]||0)>=q)f=ff})}
       if(f<1){r.old=p;p=Math.round(p*f)}else r.old=0}
@@ -636,7 +638,7 @@ function applyHed(){const h=hedU(),k=h>=100?0.70:h>=10?0.82:0.91;rows.forEach(r=
 /* ===== Кабінет клієнта (лише сторінка магазинів) ===== */
 let ME=null;const fp=x=>String(x).replace('.',',');const PCT={other:9,gel:9,deeply:23,br:{},fix:{}};
 const gelB=b=>b==="PNB"||b==="Adore"||b==="Siller";
-function reprice(){if(CFG.mode!=="shop")return;rows.forEach(r=>{if(!r.bs||r.sl||r.hb)return;let d=PCT.br[r.b];if(d==null)d=r.b==="Deeply"?PCT.deeply:gelB(r.b)?PCT.gel:PCT.other;r.pb=Math.round(r.bs*(1-d/100));const fx=(PCT.fix[r.b]||[]).find(f=>new RegExp(f[0],"i").test(r.n+" "+(r.v||"")));if(fx)r.pb=fx[1];r.p=r.pb});applyHed()}
+function reprice(){if(CFG.mode!=="shop")return;rows.forEach(r=>{if(!r.bs||r.sl||r.hb)return;let d=PCT.br[r.b];if(d==null)d=r.b==="Deeply"?PCT.deeply:gelB(r.b)?PCT.gel:PCT.other;r.pb=Math.round(r.bs*(1-d/100));const fx=(PCT.fix[r.b]||[]).find(f=>new RegExp(f[0],"i").test(r.n+" "+(r.v||"")));r.fq=0;if(fx){const mq=(PCT.fixMin||{})[r.b];if(mq){r.fq=fx[1];r.fqn=mq}else r.pb=fx[1]}r.p=r.pb});applyHed()}
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function cabOpen(code){code=(code||"").trim().toUpperCase().replace(/\s+/g,"");if(!code)return false;
   try{const enc=new TextEncoder();const h=await crypto.subtle.digest("SHA-256",enc.encode("avanti-id:"+code));
@@ -646,15 +648,15 @@ async function cabOpen(code){code=(code||"").trim().toUpperCase().replace(/\s+/g
     const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:enc.encode("avanti-club"),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
     const raw=b64(rec);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));
     ME=JSON.parse(new TextDecoder().decode(pt));ME.month=db.m||"";
-    Object.assign(PCT,{other:ME.other,gel:ME.gel,deeply:ME.deeply,br:ME.br||{},fix:ME.fix||{}});
+    Object.assign(PCT,{other:ME.other,gel:ME.gel,deeply:ME.deeply,br:ME.br||{},fix:ME.fix||{},fixMin:ME.fixMin||{}});
     try{localStorage.setItem("avanti_code",code)}catch(e){}
     if(!form.org&&ME.name)form.org=ME.name;reprice();return true}catch(e){return false}}
 function cabBox(){if(CFG.mode!=="shop")return"";
-  if(ME){const ex=Object.entries(ME.br||{}).map(([b,d])=>`${esc(b)} −${d}%`).concat(Object.keys(ME.fix||{}).map(b=>`${esc(b)} — ваші ціни`)).join(", ");
+  if(ME){const ex=Object.entries(ME.br||{}).map(([b,d])=>`${esc(b)} −${d}%`).concat(Object.keys(ME.fix||{}).map(b=>`${esc(b)} — ваші ціни${(ME.fixMin||{})[b]?` від ${ME.fixMin[b]} шт. позиції`:""}`)).join(", ");
     return `<div class="info-box" style="border-color:var(--blue);background:var(--soft)"><b>Вітаємо, ${esc(ME.name)}!</b><br>Ваші умови${ME.month?" у "+esc(ME.month):""}: <b>${esc(ME.lvl)}</b><br>Догляд і обличчя −${fp(ME.other)}% · гель-лаки −${fp(ME.gel)}% · Deeply −${fp(ME.deeply)}%${ex?" · "+ex:""}<br><span style="font-size:12px;color:var(--mut)">Усі ціни на сторінці вже з вашими знижками. Hedonic — за кількістю в замовленні.</span><br><button onclick="cabOut()" style="margin-top:6px;background:none;border:0;color:var(--blue);text-decoration:underline;padding:0;font-size:13px">Вийти з кабінету</button></div><div style="height:10px"></div>`}
   return `<div class="info-box"><b>Учасник Клубу AVANTI?</b> Увійдіть за особистим кодом — побачите свої ціни.<div style="display:flex;gap:6px;margin-top:8px"><input id="cabcode" placeholder="Ваш код, напр. AV-7K3Q9P" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;text-transform:uppercase"><button onclick="cabTry()" style="padding:10px 14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700">Увійти</button></div><div id="caberr" style="display:none;color:var(--red);font-size:13px;margin-top:6px">Код не знайдено. Перевірте його або напишіть нам у Direct.</div></div><div style="height:10px"></div>`}
 async function cabTry(){const ok=await cabOpen($("cabcode").value);if(ok){save();go({},false);bar()}else{$("caberr").style.display="block"}}
-function cabOut(){ME=null;Object.assign(PCT,{other:9,gel:9,deeply:23,br:{},fix:{}});try{localStorage.removeItem("avanti_code")}catch(e){};reprice();go({},false);bar()}
+function cabOut(){ME=null;Object.assign(PCT,{other:9,gel:9,deeply:23,br:{},fix:{},fixMin:{}});try{localStorage.removeItem("avanti_code")}catch(e){};reprice();go({},false);bar()}
 function totals(){applyHed();let n=0,s=0;for(const id in cart){const r=byId[id];if(!r)continue;n+=cart[id];s+=r.p*cart[id]}return{n,s}}
 function delivery(s){ // returns {free:bool,text}
   if(CFG.b2b){if(form.dlv==="courier"){return s>=CFG.courier?{free:true,text:"Кур'єр — безкоштовно"}:{free:false,text:`Кур'єр — платно, за тарифом Нової пошти (безкоштовно від ${fmt(CFG.courier)})`}}

@@ -1063,6 +1063,15 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 .mo tr.sel td:first-child{font-weight:700}.mo tr[data-mo]{cursor:pointer}.mo tr[data-mo] td:first-child{text-decoration:underline;text-decoration-color:#cfd8dc;text-underline-offset:3px}
 .mo .note{font-size:12px;color:#6f7a80;margin-top:12px;line-height:1.45}
 @media(min-width:980px){.czcs{padding:26px 30px;display:grid;grid-template-columns:1fr 1.2fr;column-gap:50px}.czgoal{margin:0;border:0;border-left:1px solid #2a2f33;padding:0 0 0 50px;grid-column:2;grid-row:1/4}.czbt{grid-column:1;max-width:420px}}
+/* запитання про код перед відправленням (магазини) */
+#ask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+#ask>div{background:#fff;border-radius:6px;padding:22px 20px;width:100%;max-width:420px}
+#ask h3{margin:0 0 8px;font-size:20px;line-height:1.25}#ask p{margin:0 0 14px;font-size:15px;line-height:1.45;color:#444}
+#ask input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1px solid #cfd6da;border-radius:3px;text-transform:uppercase}
+#ask .er{color:#c0392b;font-size:14px;min-height:20px;margin:6px 0}
+#ask button{width:100%;font:inherit;font-size:16px;font-weight:600;padding:13px;border-radius:3px;cursor:pointer;border:0;background:#00a8e1;color:#000}
+#ask button+button{margin-top:8px;background:#fff;border:1px solid #cfd6da;color:#111}
+#ask button:disabled{opacity:.6}
 /* картки в один рівень: об'єм завжди внизу опису, стара ціна — в одному рядку з новою */
 #list.grid .info{display:flex;flex-direction:column;align-items:stretch}
 #list.grid .info>.vol,#list.grid .info>.vols{order:9;margin:auto 0 0;padding-top:8px}
@@ -1278,6 +1287,16 @@ if(CFG.b2b){const _h3=home;home=function(){_h3();const m=$("main"),i=m.querySele
   if(i&&(ME||innerWidth<980))i.open=false;const ct=$("cats");if(ct){const a=document.createElement("div");a.id="kat";ct.before(a)}
   if(ME&&ME.h){m.querySelectorAll(".hero,.trust").forEach(x=>x.remove());const c=m.querySelector(".czcs"),o=m.querySelector(".mo");if(o)m.prepend(o);if(c)m.prepend(c)}
   else if(innerWidth<980){const c=$("cabcode");const box=c&&c.closest(".info-box");if(box)m.prepend(box)}}}
+/* ---- магазин без коду: перед відправленням запитати код ---- */
+if(CFG.mode==="shop"){let noCode=false;const _send=send;send=function(){if(ME||noCode)return _send();readForm();if($("ask"))return;
+  const o=document.createElement("div");o.id="ask";o.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="askt"><h3 id="askt">Маєте код магазину?</h3><p>Зараз у замовленні стандартні ціни. Введіть особистий код — ціни перерахуються за вашими умовами.</p><input id="askc" placeholder="Напр. AV-7K3Q9P" autocomplete="off" autocapitalize="characters"><div class="er" id="aske"></div><button id="asky">Ввести код і оновити ціни</button><button id="askn">Коду немає — надіслати</button></div>`;
+  document.body.appendChild(o);$("askc").focus();
+  $("asky").onclick=async()=>{const c=$("askc").value.trim();if(!c){$("aske").textContent="Введіть код або надішліть без нього.";return}const b=$("asky");b.disabled=true;$("aske").textContent="Перевіряємо…";
+    const ok=await cabOpen(c);b.disabled=false;if(!ok){$("aske").textContent="Код не знайдено. Перевірте його або надішліть без коду.";return}
+    o.remove();bar();if(isHome())home();else rerender();sheet();toast("Ціни оновлено за вашими умовами. Перевірте суму й надішліть замовлення.")};
+  $("askc").onkeydown=e=>{if(e.key==="Enter")$("asky").click()};
+  $("askn").onclick=()=>{noCode=true;o.remove();_send()};
+  o.onclick=e=>{if(e.target===o)o.remove()}}}
 if(isHome())home();strip();
 })();
 </script>

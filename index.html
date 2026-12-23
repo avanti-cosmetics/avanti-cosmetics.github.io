@@ -426,6 +426,7 @@ const I={
 19:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
 20:'<path d="M10 2.5h4"/><path d="M10.5 2.5v15a1.5 1.5 0 0 0 3 0v-15"/><path d="M10.5 11h3"/>'};
 const svg=t=>`<svg viewBox="0 0 24 24">${I[t]||I[3]}</svg>`;
+const BUYT=CFG.b2b?"+ Додати":"Купити";
 const GROUPS=CFG.b2b?[["Волосся",[0,1,2,3,4,5]],["Професійне фарбування",[17,18,19]],["Обличчя і тіло",[7,8,6,16]],["Нігті",[9,10,11,12]],["Ще",[13,14,20,15]]]
  :[["Волосся",[0,1,2,3,4,5]],["Обличчя і тіло",[7,8,6,16]],["Нігті",[9,10,11,12]],["Ще",[13,14,15]]];
 const NEEDS=[["Сухе волосся","зволож|hydrat|moist"],["Пошкоджене","відновл|repair|реконстр|кератин|rebuild|пошкодж|restor"],["Фарбоване","фарбован|color care|захист кольору|colou?r"],["Блонд, без жовтизни","блонд|blond|жовт|silver|purple|yellow"],["Об'єм","об.єм|volume"],["Кучері","кучер|локон|curl"],["Випадіння, ріст","випад|ріст|росту|loss|rescue"],["Лупа, жирна шкіра","луп|dandruff|жирн|sebum|нормаліз|себор|балансу"],["Пухнасте, неслухняне","розгладж|пухнаст|frizz|smooth|discipline|слухнян"]];
@@ -475,7 +476,7 @@ let view={t:null,b:null,q:"",n:null,s:0,a:0},res=[],shown=0;const STEP=40;
 const isHome=()=>view.t==null&&!view.b&&!view.q&&view.n==null&&!view.s&&!view.a;
 function strip(){$("strip").style.display=isHome()?"none":"flex";$("strip").innerHTML=BRANDS.map(b=>`<button class="${view.b===b?"on":""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}
 function hitItems(){return (CFG.hits||[]).map(h=>{const re=new RegExp(h.re,"i");const m=rows.filter(r=>re.test(r.b+" "+r.n)&&(!h.v||r.v===h.v));if(!m.length)return "";const r=m.find(x=>x.img)||m[0];const q=cart[r.id]||0;
-  const btn=h.q?`<button class="add" data-hq="${esc(h.q)}">Обрати відтінок</button>`:q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`;
+  const btn=h.q?`<button class="add" data-hq="${esc(h.q)}">Обрати відтінок</button>`:q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
   return `<div class="hit">${hbHtml(r)}${r.img?`<button class="ph" data-z="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="br">${esc(r.b)}</div><div class="nm">${esc(h.t||r.n)}${!h.t&&r.v?" · "+esc(r.v):""}</div><div class="hp">${h.q&&m.length>1?`<small>${m.length} відтінків · </small>`:""}${r.old?`<s>${fmt(r.old)}</s> `:""}${fmt(r.p)}</div>${btn}</div>`}).join("")}
 function home(){let h="";applyHed();const sc=rows.filter(r=>r.sl).length;const pc=rows.filter(r=>r.pm!=null).length;
   h+=heroHtml(pc)+((CFG.hits||[]).length?`<h2 id="hitsT">Хіти продажів</h2><div class="hits" id="hits">${hitItems()}</div>`:"")+trustHtml();h+=`<div style="height:14px"></div>`;
@@ -509,7 +510,7 @@ function card(r){if(r.gk&&GSEL[r.gk]!=null)r=byId[GSEL[r.gk]];const q=cart[r.id]
   const fnote=r.fq?`<div class="rrp" style="color:var(--ok)">📦 Від ${r.fqn} шт. цієї позиції (ящик) — ${fmt(r.fq)} за шт.</div>`:"";
   const hnote=r.hb&&CFG.b2b?`<div class="rrp">Hedonic: від 10 шт. у замовленні — −18%, від 100 шт. — −30% від базової ціни</div>`:"";
   const badge=r.old?`<span class="badge">−${Math.round((1-r.p/r.old)*100)}%</span>`:"";
-  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}${fnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div></div>`}
+  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}${fnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div></div>`}
 let PD=null,PDT=0,REVS=null,REVL=0,REVF=0;const DESC={};
 function revLoad(){if(REVL||!CFG.orderUrl)return;REVL=1;const dbg=location.hash==="#revs";const show=t=>{if(dbg)document.body.insertAdjacentHTML("afterbegin",'<pre style="white-space:pre-wrap;font:13px monospace;background:#fff8c5;padding:12px;margin:0;position:relative;z-index:99">'+esc(t)+'</pre>')};aiPost({revs:1}).then(j=>{REVS=(j&&j.d)||{};show("Відповідь сервера: "+JSON.stringify(j).slice(0,1500));if(PD!=null)pdRender();rerender()}).catch(e=>{REVS={};show("Помилка: "+(e&&e.message||e))})}
 if(location.hash==="#revs")setTimeout(revLoad,300);
@@ -535,7 +536,7 @@ function pdText(t){return t.split(/\n\s*\n/).map(p=>{const L=p.split("\n").map(s
   let h="",ul=[];L.forEach(s=>{if(/^[-•–]\s/.test(s))ul.push("<li>"+esc(s.replace(/^[-•–]\s*/,""))+"</li>");else{if(ul.length){h+="<ul>"+ul.join("")+"</ul>";ul=[]}h+="<p>"+esc(s)+"</p>"}});if(ul.length)h+="<ul>"+ul.join("")+"</ul>";return h}).join("")}
 function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh=r.c1%16,D0=DESC[sh],e=D0&&D0!=="…"?D0[String(r.c1)]||{}:null;
   let h=`<div class="pbox"><button class="px" data-pdx="1" aria-label="Закрити">×</button>${r.img?`<img class="pimg" src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="br">${esc(r.b)}</div><h3>${esc(r.n)}</h3>${starLine(r)}${volHtml(r)}
-  <div class="prow"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div>`;
+  <div class="prow"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`;
   if(CFG.b2b&&r.rrp)h+=`<div class="small">Роздрібна ціна (РРЦ) ${fmt(r.rrp)} · ваш заробіток ${fmt(r.rrp-r.p)}</div>`;
   h+=`<button class="dlink" style="margin-top:10px;font-size:14px" data-aiask="${r.id}">💬 Запитати консультанта про цей товар</button>`;
   if(!e)h+=`<p class="small" style="margin-top:20px">${D0===null?"Опис зараз недоступний.":"Завантажуємо опис…"}</p>`;
@@ -624,7 +625,7 @@ function aiMic(){if(AIREC){aiMicStop();return}if(AIBUSY)return;const R=new AISR(
   try{R.start()}catch(e){AIREC=null;B.classList.remove("on");B.textContent="🎤"}}
 function aiItems(txt){const ids=[...new Set((txt.match(/\[\[(\d+)\]\]/g)||[]).map(x=>+x.slice(2,-2)).filter(i=>byId[i]))];const all=ids.length>1&&ids.some(i=>!cart[i])?`<button class="add" style="margin-top:8px;width:100%" data-aiall="${ids.join(",")}">+ Додати все в кошик (${ids.length})</button>`:"";return aiItems0(txt)+all}
 function aiItems0(txt){return esc(txt).replace(/\[\[MGR\]\]/g,`<button class="add" style="margin-top:8px;width:100%" data-aimgr="1">👤 Передати менеджеру</button>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(\d+)\]\]/g,(m,id)=>{const r=byId[+id];if(!r)return"";const q=cart[r.id]||0;
-  return `<div class="ai-it">${r.img?`<img src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">+ Додати</button>`}</div>`})}
+  return `<div class="ai-it">${r.img?`<img src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`})}
 function aiRender(){const L=$("aiLog");if(!L)return;let h=`<div class="am a">${esc(AI_INTRO[CFG.mode]||AI_INTRO.b2c)}</div>`;
   if(!AIH.length)h+=`<div class="aiq">${(AI_Q[CFG.mode]||AI_Q.b2c).map(q=>`<button data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
   AIH.forEach(m=>{h+=m.form?aiMgrHtml():`<div class="am ${m.r}">${m.r==="a"?aiItems(m.t):m.img?`<img class="aiph" src="${m.img}" alt="">${esc(m.cap||"")}`:esc(m.t)}</div>`});if(AIBUSY)h+=`<div class="am a">Підбираю…</div>`;L.innerHTML=h;L.scrollTop=L.scrollHeight}
@@ -933,5 +934,243 @@ history.replaceState(view,"");home();strip();bar();
 setTimeout(revLoad,2500);
 if(CFG.mode==="shop"){(async()=>{let c=new URLSearchParams(location.search).get("k");try{c=c||localStorage.getItem("avanti_code")}catch(e){}if(c&&await cabOpen(c)){if(isHome())home();else list();bar()}})()}
 </script>
+<style>
+/* ===== Магазин v5 (23.12.2026): вигляд інтернет-магазину за зразком MAKEUP, у стилі AVANTI ===== */
+body{background:#fff}
+.wrap{max-width:1240px}
+main{padding:12px 14px}
+h2.sh{display:flex;align-items:baseline;justify-content:space-between;font-size:20px;font-weight:700;margin:26px 0 12px;letter-spacing:-.01em}
+h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0}
+/* меню категорій */
+.mn{display:none}
+.mchips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:0 0 auto;border:1px solid #333;background:#111;color:#fff;font:inherit;font-size:13px;padding:7px 12px;border-radius:18px;white-space:nowrap}
+.mchips button.pm{background:#FF7A59;border-color:#FF7A59;color:#000;font-weight:600}
+/* банери */
+.bnw{display:grid;gap:10px;margin-top:4px}
+.bn{position:relative;overflow:hidden;border-radius:6px}
+.bns{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:6px}
+.bns::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;min-height:230px;display:flex;align-items:center;justify-content:space-between;padding:22px 18px;gap:10px;border:0;text-align:left;font:inherit;cursor:pointer;color:#111}
+.sl .tx{flex:1 1 56%;min-width:0}
+.sl .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#00a8e1}
+.sl h3{font-size:24px;line-height:1.15;margin:8px 0 8px;font-weight:700;letter-spacing:-.01em}
+.sl p{font-size:13.5px;line-height:1.45;margin:0 0 14px;opacity:.8}
+.sl .cb{display:inline-block;background:#111;color:#fff;font-size:14px;font-weight:600;padding:10px 18px;border-radius:3px}
+.sl .pi{flex:0 0 40%;display:flex;justify-content:center;align-items:flex-end;gap:0}
+.sl .pi span{width:118px;height:150px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.sl .pi span+span{margin-left:-30px;transform:translateY(14px) scale(.9)}
+.sl .pi img{max-width:100%;max-height:100%;object-fit:contain}
+.sl.dk{background:#000;color:#fff}.sl.dk .cb{background:#00a8e1;color:#000}
+.sl.bl{background:#E6F6FC}
+.sl.sd{background:#F4EEE6}
+.sl.cr{background:#FFE3DA}.sl.cr .k{color:#E5533D}
+.dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(127,127,127,.45)}
+.dots i.on{background:#00a8e1;width:20px;border-radius:4px}
+.bsd{display:none}
+.bsd button{border:0;border-radius:6px;font:inherit;text-align:left;padding:18px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.bsd b{font-size:18px;line-height:1.2}.bsd small{font-size:13px;opacity:.8}
+/* переваги */
+.adv{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin:18px 0 4px;padding:14px 12px;background:#F7F7F7;border-radius:6px}
+.adv div{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;line-height:1.25}
+.adv small{display:block;font-weight:400;color:#666;font-size:12px}
+.adv svg{flex:0 0 28px;width:28px;height:28px;fill:none;stroke:#00a8e1;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* категорії з фото */
+.pcat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.pcat button{border:0;background:none;font:inherit;font-size:12.5px;line-height:1.25;color:#111;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:0;text-align:center}
+.pcat span{width:100%;aspect-ratio:1;border-radius:50%;background:#F4EEE6;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background .2s}
+.pcat img{width:66%;height:66%;object-fit:contain;mix-blend-mode:multiply}
+.pcat button:hover span{background:#E6F6FC}
+/* каруселі */
+.hits{gap:12px}
+.hit{border-color:#eee;border-radius:6px}
+.hit .add{margin-top:auto}
+.cw{position:relative}
+.cw .ar{display:none}
+/* бренди */
+.bgr{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.bgr button{border:1px solid #eee;background:#fff;border-radius:6px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 8px;text-align:center;cursor:pointer;color:#111;min-height:84px}
+.bgr img.lg{max-width:78%;height:46px;object-fit:contain}
+.bgr button:hover{border-color:#00a8e1}
+.bgr span{flex:0 0 52px;height:52px;display:flex;align-items:center;justify-content:center}
+.bgr img{max-width:100%;max-height:100%;object-fit:contain}
+.bgr b{display:block;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.bgr small{display:block;font-size:11.5px;color:#777;margin-top:2px}
+/* про магазин */
+.about{margin:28px 0 10px;padding:22px 18px;background:#000;color:#fff;border-radius:6px;display:grid;gap:14px}
+.about h3{font-size:20px;margin:0}
+.about p{margin:0;color:#c9d4d8;font-size:14px;line-height:1.55}
+.about .ab{display:flex;gap:8px;flex-wrap:wrap}
+.about .ab button{border:1px solid #00a8e1;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 14px;border-radius:3px;cursor:pointer}
+.about .ab button.f{background:#00a8e1;color:#000;font-weight:600}
+/* карточка товару: блок довіри */
+.ptr{margin:16px 0 4px;border:1px solid #eee;border-radius:6px;overflow:hidden}
+.ptr div{display:flex;gap:10px;align-items:center;padding:10px 12px;font-size:13px;line-height:1.35;border-top:1px solid #eee}
+.ptr div:first-child{border-top:0}
+.ptr svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:#00a8e1;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ptr small{display:block;color:#666;font-size:12px}
+#list.grid .item,.item{border-color:#eee;border-radius:6px}
+/* хлібні крихти замість кнопок «Назад / Головна» */
+.top{gap:0;margin:4px 0 10px}
+.top .nav{border:0;background:none;padding:4px 0;font-size:13px;color:#777;cursor:pointer}
+.top .nav[data-back]{display:none}
+.top .nav[data-gohome]::after{content:"/";margin:0 8px;color:#bbb}
+.top .nav[data-gohome]{font-size:0}.top .nav[data-gohome]::before{content:"Головна";font-size:13px}
+.top .title{flex-basis:100%;margin:6px 0 0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+/* бренди всередині категорії */
+.lbr{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+@media(max-width:979px){.lbr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px -14px 12px;padding:0 14px}.lbr::-webkit-scrollbar{display:none}.lbr button{flex:0 0 auto}}
+.lbr button{border:1px solid #ddd;background:#fff;border-radius:18px;font:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
+.lbr button.on{background:#111;color:#fff;border-color:#111}
+/* плитки салонів і магазинів — з фото */
+.tile img{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 8px;mix-blend-mode:multiply}
+.tiles{gap:10px}
+.tile{border-color:#eee;border-radius:6px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:980px){.tiles{grid-template-columns:repeat(6,1fr)}.stk .strip{display:none!important}}
+
+@media(max-width:699px){
+  .sl{min-height:250px;padding:20px 14px 30px 18px}
+  .sl .tx{flex:1 1 60%}.sl h3{font-size:22px}
+  .sl .pi{flex:0 0 38%}.sl .pi span{width:92px;height:122px}.sl .pi span+span{margin-left:-46px}
+  .pcat{display:flex;overflow-x:auto;gap:10px;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+  .pcat::-webkit-scrollbar{display:none}
+  .pcat button{flex:0 0 82px}
+}
+@media(min-width:700px){
+  .pcat{grid-template-columns:repeat(6,1fr)}
+  .bgr{grid-template-columns:repeat(4,1fr)}
+  .adv{grid-template-columns:repeat(4,1fr)}
+  .sl{min-height:300px;padding:34px 40px}.sl h3{font-size:34px}.sl p{font-size:15px}
+  .sl .pi span{width:170px;height:210px}
+}
+@media(min-width:980px){
+  main{padding:14px 20px}
+  .stk>.wrap{display:grid;grid-template-columns:240px 1fr auto;grid-template-areas:"logo bar cart" "nav nav nav";align-items:center;column-gap:24px;padding:0 20px}
+  .stk .hd{display:contents}
+  .stk .hd .ib[data-menu]{display:none}
+  .stk .hd .logo{grid-area:logo;justify-self:start}
+  .stk .hd .ib[data-cartopen]{grid-area:cart;width:auto;padding:0 6px;gap:8px;font-size:14px}
+  .stk .hd .ib[data-cartopen]::after{content:"Кошик";color:#fff;font-weight:600}
+  .stk .bar{grid-area:bar;padding:12px 0;min-width:0}.stk .strip{overflow-x:auto}
+  .stk .mn{grid-area:nav;display:flex;gap:2px;border-top:1px solid #222;margin:0 -20px;padding:0 14px;position:relative}
+  .mchips{display:none}
+  .mn>div{position:static}
+  .mn>div>button{border:0;background:none;color:#fff;font:inherit;font-size:14.5px;font-weight:600;padding:13px 14px;cursor:pointer;letter-spacing:.01em}
+  .mn>div:hover>button{color:#00a8e1}
+  .mn>div>button.pm{color:#FF7A59}
+  .mn .dd{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;color:#111;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:22px 34px 26px;z-index:20;grid-template-columns:repeat(4,1fr);gap:6px 30px;border-top:2px solid #00a8e1}
+  .mn>div:hover .dd{display:grid}
+  .mn .dd h5{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888}
+  .mn .dd button{display:block;border:0;background:none;font:inherit;font-size:14px;color:#111;padding:5px 0;cursor:pointer;text-align:left}
+  .mn .dd button:hover{color:#00a8e1}
+  .mn .dd button small{color:#888;margin-left:4px}
+  .bnw{grid-template-columns:2fr 1fr}
+  .bsd{display:grid;grid-template-rows:1fr 1fr;gap:10px}
+  .sl{min-height:330px}
+  .pcat{grid-template-columns:repeat(10,1fr);gap:18px 14px}
+  .bgr{grid-template-columns:repeat(6,1fr)}
+  .hit{flex:0 0 calc((100% - 60px)/6)}
+  .cw .ar{display:flex;position:absolute;top:38%;width:40px;height:40px;border-radius:50%;border:1px solid #ddd;background:#fff;align-items:center;justify-content:center;font-size:20px;cursor:pointer;z-index:2;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .cw .ar.l{left:-20px}.cw .ar.r{right:-20px}
+  #list.grid{grid-template-columns:repeat(5,1fr);gap:12px}
+  .about{grid-template-columns:1.3fr 1fr;align-items:center;padding:34px 40px}
+  #pd .pbox{max-width:1040px;padding:28px 34px 40px;margin:24px auto;min-height:0;border-radius:6px}
+  #pd .pimg{float:left;width:44%;max-height:520px;object-fit:contain;margin:0 36px 20px 0}
+  #pd .pbox h3{font-size:24px}
+  .top,.count,.tools{max-width:none}
+}
+</style>
+<script>
+(function(){if(typeof rows==="undefined")return;
+const B2C=!CFG.b2b;
+const ICO={shield:'<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',ret:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',star:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`;
+const pick=re=>rows.find(r=>r.img&&re.test(r.b+" "+r.n));
+const im=r=>r?`<img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt="">`:"";
+const today=new Date().toISOString().slice(0,10);
+const live=s=>(!s.from||today>=s.from)&&(!s.until||today<=s.until);
+const promoN=rows.filter(r=>r.pm!=null).length, saleN=rows.filter(r=>r.sl).length;
+/* ---- банери (лише справжні акції з датами з налаштувань сайту) ---- */
+const SL=B2C?[
+ {c:"dk",k:"Подарунок",t:"Крем для рук Deeply у подарунок",s:"До кожного замовлення від 2 500 ₴",b:"Обрати Deeply",d:'data-b="Deeply"',p:[/^Deeply Softening Hand Cream/,/^Deeply Маска зволожуюча/],until:"2027-02-28"},
+ {c:"bl",k:"Корейський догляд",t:"Daeng Gi Meo Ri",s:"Шампуні й кондиціонери Vitalizing — у наявності",b:"Дивитися",d:'data-b="Daeng Gi Meo Ri"',p:[/^Daeng Gi Meo Ri Vitalizing Shampoo/,/^Daeng Gi Meo Ri Vitalizing Treatment/]},
+ {c:"cr",k:"Акція PNB · до 31.12",t:"−25% на прозорі бази й топи",s:"8 і 30 мл",b:"До акцій",d:'data-promo="1"',p:[/^PNB Base Extra Pro/,/^PNB Top Express No Wipe/],from:"2026-12-21",until:"2026-12-31"},
+ {c:"sd",k:"Акція Emmebi · до 31.12",t:"−20% на весь догляд",s:"Від 2 одиниць",b:"Обрати Emmebi",d:'data-b="Emmebi Italia"',p:[/^Emmebi Italia Beauty Experience Nutry Care Mask/],until:"2026-12-31"},
+ {c:"dk",k:"До 31.12",t:"Щітка Apriori у подарунок",s:"До замовлення від 1 500 ₴",b:"До каталогу",d:'data-scroll="cats"',p:[/^Apriori Classic Black Gold/],until:"2026-12-31"},
+ {c:"sd",k:"Професійний догляд для дому",t:"Deeply",s:"Шампуні, маски і спрей-термозахист 10 в 1",b:"Обрати Deeply",d:'data-b="Deeply"',p:[/^Deeply Шампунь відновлюючий/,/^Deeply Спрей-термозахист/]}
+].filter(live):[];
+function slides(){return SL.map(s=>`<button class="sl ${s.c}" ${s.d}><div class="tx"><div class="k">${s.k}</div><h3>${s.t}</h3><p>${s.s}</p><span class="cb">${s.b}</span></div><div class="pi">${s.p.map(pick).filter(Boolean).slice(0,2).map(r=>`<span>${im(r)}</span>`).join("")}</div></button>`).join("")}
+/* ---- категорії з фото ---- */
+const PC=[[0,/^Deeply Шампунь відновлюючий/],[2,/^Deeply Маска зволожуюча/],[1,/^Daeng Gi Meo Ri Vitalizing Treatment/],[3,/^Moroccanoil Treatment/],[4,/^C:EHKO Style лак для волосся Діамант/],[7,/^AG Skin Face Serum 3/],[8,/^Hedonic Hollywood Call Black mascara/],[6,/^Deeply Moisturizing Shower Gel/],[9,/^PNB гель-лак/],[10,/^PNB Base Extra Pro/]];
+function pcat(){return `<div class="pcat">`+PC.filter(([t])=>tCount[t]).map(([t,re])=>{const r=pick(re)||rows.find(x=>x.t===t&&x.img);return `<button data-xt="${t}"><span>${im(r)}</span>${D.t[t]}</button>`}).join("")+`</div>`}
+/* ---- бренди ---- */
+const CTRY={"Deeply":"Україна","Daeng Gi Meo Ri":"Південна Корея","RR Line":"Італія","Moroccanoil":"Ізраїль","C:EHKO":"Німеччина","Echosline":"Італія","Emmebi Italia":"Італія","Bbcos":"Італія","Palco":"Італія · розпродаж","Mielle":"США · розпродаж","GK Hair":"США","Mais":"Іспанія","Meloni":"Україна","Lumene":"Фінляндія","Bourjois":"Франція","Max Factor":"США","AG Skin":"Іспанія · Україна","Dermaskill":"США","Robeauty":"Україна","Hedonic":"Україна","Apriori":"Велика Британія","Siller":"Україна","PNB":"США","Adore":"Україна"};
+const LOGO={};Object.entries({"Adore":"adore","AG Skin":"agskin","Anagana":"anagana","Apriori":"apriori","Bbcos":"bbcos","Bourjois":"bourjois","C:EHKO":"cehko","Daeng Gi Meo Ri":"daeng","Deeply":"deeply","Dermaskill":"dermaskill","Lumene":"lumene","Max Factor":"maxfactor","PNB":"pnb","Robeauty":"robeauty","Siller":"siller","Echosline":"echosline","Emmebi Italia":"emmebi","GK Hair":"gkhair","Mais":"mais","RR Line":"rrline","Moroccanoil":"moroccanoil","Palco":"palco","Mielle":"mielle","Meloni":"meloni","Hedonic":"hedonic"}).forEach(([b,f])=>LOGO[b]="logos/"+f+".png");
+function brandGrid(){return `<div class="bgr">`+BRANDS.filter(b=>!/набори/.test(b)).map(b=>`<button data-xb="${esc(b)}">${LOGO[b]?`<img class="lg" src="${LOGO[b]}" alt="${esc(b)}">`:`<b>${esc(b)}</b>`}${CTRY[b]?`<small>${CTRY[b]}</small>`:""}</button>`).join("")+`</div>`}
+/* ---- акційні товари каруселлю (картки як у хітах) ---- */
+function promoItems(){const seen=new Set();const L=rows.filter(r=>r.pm!=null&&r.img&&r.t<=12&&!seen.has(r.b+r.n)&&seen.add(r.b+r.n));const by={};L.forEach(r=>(by[r.b]=by[r.b]||[]).push(r));const out=[];for(let k=0;out.length<14&&k<20;k++)Object.values(by).forEach(a=>{if(a[k]&&out.length<14)out.push(a[k])});return out.map(r=>{const q=cart[r.id]||0;
+  const btn=q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
+  return `<div class="hit">${hbHtml(r)}<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}">${im(r)}</button><div class="br">${esc(r.b)}</div><div class="nm">${esc(r.n)}${r.v?" · "+esc(r.v):""}</div><div class="hp">${r.old?`<s>${fmt(r.old)}</s> `:""}${fmt(r.p)}</div>${btn}</div>`}).join("")}
+const carousel=(id,inner)=>`<div class="cw"><button class="ar l" data-car="${id}" data-dir="-1" aria-label="Назад">‹</button><div class="hits" id="${id}">${inner}</div><button class="ar r" data-car="${id}" data-dir="1" aria-label="Далі">›</button></div>`;
+/* ---- нова головна для покупців ---- */
+if(B2C){const _home=home;home=function(){applyHed();let h="";
+  h+=`<div class="bnw"><div class="bn"><div class="bns" id="bns">${slides()}</div><div class="dots" id="dots">${SL.map((s,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div><div class="bsd">${promoN?`<button data-promo="1" style="background:#FFE3DA"><small style="color:#E5533D;font-weight:700;letter-spacing:.1em">АКЦІЇ МІСЯЦЯ</small><b>${promoN} товарів зі знижками від брендів</b><small>Дивитися всі ›</small></button>`:""}${saleN?`<button data-sale="1" style="background:#000;color:#fff"><small style="color:#00a8e1;font-weight:700;letter-spacing:.1em">РОЗПРОДАЖ</small><b>Palco і Mielle −30%</b><small>${saleN} позицій, поки є на складі ›</small></button>`:`<button data-help="1" style="background:#E6F6FC"><b>Підберемо догляд</b><small>Напишіть консультанту ›</small></button>`}</div></div>`;
+  h+=`<div class="adv"><div>${ic("truck")}<span>Безкоштовна доставка<small>від 1 500 ₴ по Україні</small></span></div><div>${ic("card")}<span>Оплата при отриманні<small>або на рахунок</small></span></div><div>${ic("ret")}<span>Гарантія якості<small>обмін браку за наш рахунок</small></span></div><div>${ic("chat")}<span>Підберемо догляд<small>напишіть консультанту</small></span></div></div>`;
+  h+=`<h2 class="sh" id="cats">Популярні категорії<button data-menu="1">Усі категорії ›</button></h2>${pcat()}`;
+  if((CFG.hits||[]).length)h+=`<h2 class="sh" id="hitsT">Хіти продажів</h2>${carousel("hits",hitItems())}`;
+  const pi=promoItems();if(pi)h+=`<h2 class="sh">Акції місяця<button data-promo="1">Усі акції ›</button></h2>${carousel("promoC",pi)}`;
+  h+=`<h2 class="sh" id="brands">Бренди</h2>${brandGrid()}`;
+  h+=`<h2 class="sh">Підбір за проблемою</h2><div class="need">`+NEEDS.map((x,i)=>`<button data-n="${i}">${x[0]}</button>`).join("")+`</div>`;
+  h+=`<div class="about"><div><h3>AVANTI Cosmetics</h3><p style="margin-top:10px">Магазин професійної косметики для волосся, обличчя і нігтів. Понад 20 брендів з Італії, Іспанії, Франції, Німеччини, Кореї, США, Фінляндії та України від офіційних імпортерів. Власний склад, доставка Новою поштою по всій Україні.</p></div><div class="ab"><button class="f" data-help="1">Підібрати догляд</button><button data-page="dlv">Доставка і оплата</button></div></div>`;
+  $("main").innerHTML=h;slideInit()}}
+let ST=null;function slideInit(){const s=$("bns"),d=$("dots");if(!s||!d)return;const n=s.children.length;let i=0;
+  const set=k=>{i=(k+n)%n;s.scrollTo({left:i*s.clientWidth,behavior:"smooth"})};
+  s.addEventListener("scroll",()=>{const k=Math.round(s.scrollLeft/Math.max(1,s.clientWidth));[...d.children].forEach((x,j)=>x.classList.toggle("on",j===k));i=k},{passive:true});
+  clearInterval(ST);if(n>1&&!matchMedia("(prefers-reduced-motion:reduce)").matches)ST=setInterval(()=>{if(!document.body.contains(s)){clearInterval(ST);return}if(!s.matches(":hover"))set(i+1)},5500)}
+/* перехід у категорію чи бренд з нових блоків — завжди з чистого фільтра */
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-xt],button[data-xb]");if(!b)return;e.stopPropagation();menu(0);const d=b.dataset;$("q").value="";d.xt!=null?go({t:+d.xt}):go({b:d.xb})},true);
+/* стрілки каруселей */
+document.body.addEventListener("click",e=>{const b=e.target.closest("[data-car]");if(!b)return;const c=$(b.dataset.car);if(c)c.scrollBy({left:(+b.dataset.dir)*c.clientWidth*.9,behavior:"smooth"})});
+/* оновлення акційної каруселі при зміні кошика */
+const _rr=rerender;rerender=function(){_rr();const P=$("promoC");if(P){const x=P.scrollLeft;P.innerHTML=promoItems();P.scrollLeft=x}};
+/* ---- меню категорій (комп'ютер) і чипи (телефон) ---- */
+const stw=document.querySelector(".stk>.wrap");
+if(stw){const T=t=>tCount[t]?`<button data-xt="${t}">${D.t[t]}<small>${tCount[t]}</small></button>`:"";
+  const BR=l=>l.filter(b=>BRANDS.includes(b)).map(b=>`<button data-xb="${esc(b)}">${esc(b)}</button>`).join("");
+  const M=[["Волосся",`<div><h5>Догляд</h5>${[0,1,2,3,5].map(T).join("")}</div><div><h5>Стайлінг</h5>${T(4)}${CFG.b2b?[17,18,19].map(T).join(""):""}</div><div><h5>Бренди</h5>${BR(["Deeply","Daeng Gi Meo Ri","Echosline","RR Line","Moroccanoil","Emmebi Italia"])}</div><div><h5>&nbsp;</h5>${BR(["C:EHKO","Mais","Meloni","Bbcos","GK Hair"])}</div>`],
+   ["Обличчя",`<div><h5>Догляд</h5>${T(7)}</div><div><h5>Бренди</h5>${BR(["Lumene","AG Skin","Dermaskill","Robeauty"])}</div>`],
+   ["Макіяж",`<div><h5>Макіяж</h5>${T(8)}</div><div><h5>Бренди</h5>${BR(["Hedonic","Lumene","Bourjois","Max Factor"])}</div>`],
+   ["Тіло",`<div><h5>Тіло</h5>${T(6)}${T(16)}${T(15)}</div><div><h5>Бренди</h5>${BR(["Deeply","Apriori"])}</div>`],
+   ["Нігті",`<div><h5>Нігті</h5>${[9,10,11,12].map(T).join("")}</div><div><h5>Бренди</h5>${BR(["PNB","Adore","Siller"])}</div>`],
+   ["Ще",`<div><h5>Ще</h5>${[13,14].map(T).join("")}${CFG.b2b?T(20):""}</div>`],
+   ["Бренди",`<div>${BR(BRANDS.slice(0,8))}</div><div>${BR(BRANDS.slice(8,16))}</div><div>${BR(BRANDS.slice(16,24))}</div><div>${BR(BRANDS.slice(24))}</div>`]];
+  let nv=`<nav class="mn">`+M.map(([n,dd])=>`<div><button>${n}</button><div class="dd">${dd}</div></div>`).join("");
+  if(promoN)nv+=`<div><button class="pm" data-promo="1">Акції</button></div>`;
+  if(saleN)nv+=`<div><button class="pm" data-sale="1">Розпродаж</button></div>`;
+  stw.insertAdjacentHTML("beforeend",nv+`</nav>`);
+  const ch=`<div class="mchips">${promoN?`<button class="pm" data-promo="1">Акції</button>`:""}${[0,2,3,7,8,9,10,4,6].filter(t=>tCount[t]).map(t=>`<button data-xt="${t}">${D.t[t]}</button>`).join("")}<button data-scroll="brands">Бренди</button></div>`;
+  const bar=stw.querySelector(".bar");if(bar)bar.insertAdjacentHTML("afterend",ch);
+  document.addEventListener("click",e=>{const b=e.target.closest(".mn .dd button");if(b)b.closest(".dd").style.display="none";setTimeout(()=>{document.querySelectorAll(".mn .dd").forEach(x=>x.style.display="")},400)},true);
+}
+/* чипи на телефоні показуємо лише на головній */
+const _strip=strip;strip=function(){_strip();const c=document.querySelector(".mchips");if(c)c.style.display=isHome()?"":"none";if(document.querySelector("#main .lbr"))$("strip").style.display="none"};
+/* ---- блок довіри в карточці товару ---- */
+if(B2C){const _pd=pdRender;pdRender=function(){_pd();const b=document.querySelector("#pd .pbox .dlink");if(b&&!document.querySelector("#pd .ptr"))b.insertAdjacentHTML("afterend",`<div class="ptr"><div>${ic("truck")}<span>Доставка Новою поштою по Україні<small>безкоштовно від 1 500 ₴</small></span></div><div>${ic("card")}<span>Оплата при отриманні або на рахунок</span></div></div>`)}}
+
+/* ---- список: бренди цієї категорії під заголовком ---- */
+const _list=list;list=function(){_list();const t=document.querySelector("#main .count");if(!t||view.q||view.a||view.s||view.n!=null)return;
+  const pool=view.t!=null?rows.filter(r=>r.t===view.t):null;if(!pool)return;const bs=BRANDS.filter(b=>pool.some(r=>r.b===b));if(bs.length<2)return;
+  t.insertAdjacentHTML("afterend",`<div class="lbr">${bs.map(b=>`<button data-b="${esc(b)}" class="${view.b===b?"on":""}">${esc(b)}</button>`).join("")}</div>`)};
+/* ---- салони й магазини: фото в плитках категорій і емблеми брендів ---- */
+if(!B2C){const _h2=home;home=function(){_h2();const PM=Object.fromEntries(PC);
+  document.querySelectorAll("#main .tile[data-t]").forEach(b=>{const t=+b.dataset.t;const r=(PM[t]&&pick(PM[t]))||rows.find(x=>x.t===t&&x.img);const s=b.querySelector("svg");if(r&&s)s.outerHTML=im(r)});
+  const bb=document.querySelector("#main .brands");if(bb)bb.outerHTML=brandGrid()}}
+if(isHome())home();strip();
+})();
+</script>
+
 </body>
 </html>

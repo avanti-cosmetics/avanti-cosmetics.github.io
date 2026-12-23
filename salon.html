@@ -1063,6 +1063,18 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 .mo tr.sel td:first-child{font-weight:700}.mo tr[data-mo]{cursor:pointer}.mo tr[data-mo] td:first-child{text-decoration:underline;text-decoration-color:#cfd8dc;text-underline-offset:3px}
 .mo .note{font-size:12px;color:#6f7a80;margin-top:12px;line-height:1.45}
 @media(min-width:980px){.czcs{padding:26px 30px;display:grid;grid-template-columns:1fr 1.2fr;column-gap:50px}.czgoal{margin:0;border:0;border-left:1px solid #2a2f33;padding:0 0 0 50px;grid-column:2;grid-row:1/4}.czbt{grid-column:1;max-width:420px}}
+/* картки в один рівень: об'єм завжди внизу опису, стара ціна — в одному рядку з новою */
+#list.grid .info{display:flex;flex-direction:column;align-items:stretch}
+#list.grid .info>.vol,#list.grid .info>.vols{order:9;margin:auto 0 0;padding-top:8px}
+#list.grid .info>.vol{line-height:28px}
+#list.grid .pr{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:7px}
+/* категорії покупця — такі самі легкі плитки, як у салонів */
+.pcat{gap:10px!important}
+.pcat button{border:1px solid #eee;background:#fff;border-radius:6px;padding:12px 6px 11px;gap:6px;font-weight:600;justify-content:flex-start}
+.pcat button:hover{border-color:#00a8e1}
+.pcat span,.pcat button:hover span{background:none;border-radius:0;aspect-ratio:auto;width:auto;overflow:visible}
+.pcat .kt{width:64px;height:68px}
+@media(max-width:699px){.pcat button{flex:0 0 104px!important}}
 /* плитки салонів і магазинів — з фото */
 .tile img{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 8px;mix-blend-mode:multiply}
 .tiles{gap:10px}

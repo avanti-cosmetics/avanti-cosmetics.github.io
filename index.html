@@ -1024,6 +1024,44 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 @media(max-width:979px){.lbr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px -14px 12px;padding:0 14px}.lbr::-webkit-scrollbar{display:none}.lbr button{flex:0 0 auto}}
 .lbr button{border:1px solid #ddd;background:#fff;border-radius:18px;font:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
 .lbr button.on{background:#111;color:#fff;border-color:#111}
+
+/* ---- виправлення 23.12: кошик, лічильник, консультант у шапці телефону ---- */
+.hchat{display:none}
+@media(max-width:979px){#aiBtn,#aiBub{display:none!important}.stk .hd{position:relative}.hchat{display:flex!important;position:absolute;right:48px;top:50%;transform:translateY(-50%);width:42px}.hchat svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}}
+@media(min-width:980px){#sheet #box{max-width:600px;margin-left:auto;margin-right:auto}.stk .hd .ib[data-cartopen] #hcnt{left:20px;right:auto;top:2px}.pcat{grid-template-columns:repeat(8,1fr)!important}}
+#sheet #box{background:#fff}
+#dr .mcat{border-bottom:1px solid var(--line);margin:0 18px 6px;padding:8px 0 10px}
+#dr .mcat h5{margin:12px 0 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888}
+#dr .mcat button{display:flex;justify-content:space-between;width:100%;border:0;background:none;font:inherit;font-size:15.5px;color:#111;padding:9px 0;text-align:left;cursor:pointer}
+#dr .mcat small{color:#999;font-size:13px}
+/* ---- кабінет магазину: сума місяця, рівень, шкала ---- */
+.czcs{background:#000;color:#fff;padding:20px 20px 18px;border-radius:6px;font-variant-numeric:tabular-nums;margin-bottom:14px}
+.czcs button{font:inherit;cursor:pointer}
+.czwho{font-size:13px;color:#9aa5ab;margin-bottom:10px}.czwho button{border:0;background:none;color:#9aa5ab;text-decoration:underline;padding:0}
+.czhd{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.czhd b{color:#00a8e1;font-weight:600}.czhd span{background:#FF7A59;color:#000;padding:3px 8px;font-weight:600;letter-spacing:0;text-transform:none;font-size:13px}
+.czs{font-size:34px;line-height:1.15;font-weight:700;margin:10px 0 12px;letter-spacing:-.01em}
+.czlv{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.czpill{background:#00a8e1;color:#000;font-weight:700;font-size:13px;padding:4px 10px;letter-spacing:.06em}
+.czlv small{color:#c3ccd1;font-size:13px;line-height:1.5}
+.czgoal{margin-top:18px;border-top:1px solid #2a2f33;padding-top:14px}
+.czgl{display:flex;justify-content:space-between;font-size:14px;color:#cfd8dc}.czgl b{color:#fff}
+.czbar{height:8px;margin:10px 0 8px;background:#2a2f33}.czbar i{display:block;height:100%;background:#00a8e1}
+.czgr{display:flex;justify-content:space-between;font-size:12px;color:#9aa5ab}
+.czleft{margin-top:12px;font-size:16px}.czleft b{color:#FFB199}.czleft.ok{color:#5BD39B;font-weight:600}
+.cznx{margin-top:4px;font-size:13px;color:#9aa5ab;line-height:1.45}
+.czbt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.czbt button{padding:12px 6px;font-weight:600;font-size:15px;border:0;background:#00a8e1;color:#000;border-radius:3px}
+.czbt button+button{border:1px solid #4a5257;background:none;color:#fff}
+.mo{background:#fff;border:1px solid #e3e6e8;border-radius:6px;padding:18px;font-size:15px;font-variant-numeric:tabular-nums;margin-bottom:14px}
+.mo h3{margin:0 0 12px;font-size:19px}.mo .sub{margin:18px 0 4px;font-weight:700;font-size:16px}
+.mo .tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #000;margin-bottom:10px}
+.mo .tabs button{border:0;background:#fff;font:inherit;padding:8px;font-size:14px;cursor:pointer;color:#111}.mo .tabs .on{background:#000;color:#fff}
+.mo table{width:100%;border-collapse:collapse}.mo td{padding:10px 0;border-bottom:1px solid #eef0f1}
+.mo td.r{text-align:right;font-weight:600;white-space:nowrap}.mo td.l{text-align:right;width:92px;font-size:11px;letter-spacing:.06em;color:#23875A;font-weight:700}
+.mo tr.sel td:first-child{font-weight:700}.mo tr[data-mo]{cursor:pointer}.mo tr[data-mo] td:first-child{text-decoration:underline;text-decoration-color:#cfd8dc;text-underline-offset:3px}
+.mo .note{font-size:12px;color:#6f7a80;margin-top:12px;line-height:1.45}
+@media(min-width:980px){.czcs{padding:26px 30px;display:grid;grid-template-columns:1fr 1.2fr;column-gap:50px}.czgoal{margin:0;border:0;border-left:1px solid #2a2f33;padding:0 0 0 50px;grid-column:2;grid-row:1/4}.czbt{grid-column:1;max-width:420px}}
 /* плитки салонів і магазинів — з фото */
 .tile img{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 8px;mix-blend-mode:multiply}
 .tiles{gap:10px}
@@ -1104,8 +1142,8 @@ const SL=B2C?[
 ].filter(live):[];
 function slides(){return SL.map(s=>`<button class="sl ${s.c}" ${s.d}><div class="tx"><div class="k">${s.k}</div><h3>${s.t}</h3><p>${s.s}</p><span class="cb">${s.b}</span></div><div class="pi">${s.p.map(pick).filter(Boolean).slice(0,2).map(r=>`<span>${im(r)}</span>`).join("")}</div></button>`).join("")}
 /* ---- категорії з фото ---- */
-const PC=[[0,/^Deeply Шампунь відновлюючий/],[2,/^Deeply Маска зволожуюча/],[1,/^Daeng Gi Meo Ri Vitalizing Treatment/],[3,/^Moroccanoil Treatment/],[4,/^C:EHKO Style лак для волосся Діамант/],[7,/^AG Skin Face Serum 3/],[8,/^Hedonic Hollywood Call Black mascara/],[6,/^Deeply Moisturizing Shower Gel/],[9,/^PNB гель-лак/],[10,/^PNB Base Extra Pro/]];
-function pcat(){return `<div class="pcat">`+PC.filter(([t])=>tCount[t]).map(([t,re])=>{const r=pick(re)||rows.find(x=>x.t===t&&x.img);return `<button data-xt="${t}"><span>${im(r)}</span>${D.t[t]}</button>`}).join("")+`</div>`}
+const PC=[[0,/^Deeply Шампунь відновлюючий/],[2,/^Deeply Маска зволожуюча/],[1,/^Daeng Gi Meo Ri Vitalizing Treatment/],[3,/^Moroccanoil Treatment/],[4,/^C:EHKO Style лак для волосся Діамант/],[7,/^AG Skin Face Serum 3/],[8,/^Hedonic Hollywood Call Black mascara/],[6,/^Deeply Moisturizing Shower Gel/],[9,/^PNB гель-лак/],[10,/^PNB Base Extra Pro/],[11,/^Siller/],[12],[5],[13],[14],[16],[15]];
+function pcat(){return `<div class="pcat">`+PC.filter(([t])=>tCount[t]).map(([t,re])=>{const r=(re&&rows.find(x=>x.t===t&&x.img&&re.test(x.b+" "+x.n)))||rows.find(x=>x.t===t&&x.img);return `<button data-xt="${t}"><span>${im(r)}</span>${D.t[t]}</button>`}).join("")+`</div>`}
 /* ---- бренди ---- */
 const CTRY={"Deeply":"Україна","Daeng Gi Meo Ri":"Південна Корея","RR Line":"Італія","Moroccanoil":"Ізраїль","C:EHKO":"Німеччина","Echosline":"Італія","Emmebi Italia":"Італія","Bbcos":"Італія","Palco":"Італія · розпродаж","Mielle":"США · розпродаж","GK Hair":"США","Mais":"Іспанія","Meloni":"Україна","Lumene":"Фінляндія","Bourjois":"Франція","Max Factor":"США","AG Skin":"Іспанія · Україна","Dermaskill":"США","Robeauty":"Україна","Hedonic":"Україна","Apriori":"Велика Британія","Siller":"Україна","PNB":"США","Adore":"Україна"};
 const LOGO={};Object.entries({"Adore":"adore","AG Skin":"agskin","Anagana":"anagana","Apriori":"apriori","Bbcos":"bbcos","Bourjois":"bourjois","C:EHKO":"cehko","Daeng Gi Meo Ri":"daeng","Deeply":"deeply","Dermaskill":"dermaskill","Lumene":"lumene","Max Factor":"maxfactor","PNB":"pnb","Robeauty":"robeauty","Siller":"siller","Echosline":"echosline","Emmebi Italia":"emmebi","GK Hair":"gkhair","Mais":"mais","RR Line":"rrline","Moroccanoil":"moroccanoil","Palco":"palco","Mielle":"mielle","Meloni":"meloni","Hedonic":"hedonic"}).forEach(([b,f])=>LOGO[b]="logos/"+f+".png");
@@ -1165,9 +1203,45 @@ const _list=list;list=function(){_list();const t=document.querySelector("#main .
   const pool=view.t!=null?rows.filter(r=>r.t===view.t):null;if(!pool)return;const bs=BRANDS.filter(b=>pool.some(r=>r.b===b));if(bs.length<2)return;
   t.insertAdjacentHTML("afterend",`<div class="lbr">${bs.map(b=>`<button data-b="${esc(b)}" class="${view.b===b?"on":""}">${esc(b)}</button>`).join("")}</div>`)};
 /* ---- салони й магазини: фото в плитках категорій і емблеми брендів ---- */
-if(!B2C){const _h2=home;home=function(){_h2();const PM=Object.fromEntries(PC);
+if(!B2C){const _h2=home;home=function(){_h2();const PM=Object.fromEntries(PC.filter(x=>x[1]));
   document.querySelectorAll("#main .tile[data-t]").forEach(b=>{const t=+b.dataset.t;const r=(PM[t]&&pick(PM[t]))||rows.find(x=>x.t===t&&x.img);const s=b.querySelector("svg");if(r&&s)s.outerHTML=im(r)});
   const bb=document.querySelector("#main .brands");if(bb)bb.outerHTML=brandGrid()}}
+
+/* ---- меню: усі категорії ---- */
+const _menu=menu;menu=function(o){_menu(o);if(!o)return;const dh=document.querySelector("#dr .dh");if(!dh)return;
+  dh.insertAdjacentHTML("afterend",`<div class="mcat">${GROUPS.map(([g,ts])=>{const x=ts.filter(t=>tCount[t]);return x.length?`<h5>${g}</h5>`+x.map(t=>`<button data-xt="${t}">${D.t[t]}<small>${tCount[t]}</small></button>`).join(""):""}).join("")}</div>`)};
+/* ---- хіти: фото відкриває картку товару ---- */
+const _hi=hitItems;hitItems=function(){return _hi().replace(/data-z="(\d+)"/g,(m,i)=>byId[i]&&byId[i].ds?`data-pd="${i}"`:m)};
+/* ---- консультант у шапці телефону ---- */
+{const c=document.querySelector(".stk .hd .ib[data-cartopen]");if(c&&$("aiBtn"))c.insertAdjacentHTML("beforebegin",`<button class="ib hchat" data-aio="1" aria-label="Консультант">${ic("chat")}</button>`)}
+/* ---- кабінет магазину ---- */
+const MN=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+const CLV=[["START",0,9,9],["ACTIVE",20000,9,10],["SPECIAL",50000,10,14],["VIP",100000,12,23],["LIMITED",150000,14,25],["EXCLUSIVE",200000,16,27]];
+const cap=s=>s[0].toUpperCase()+s.slice(1),lvOf=s=>CLV.filter(x=>s>=x[1]).pop();
+let MOV=0,MOT="m",MOS=null;const ymNow=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+function dn(n){const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?"день":a>=2&&a<=4&&(b<12||b>14)?"дні":"днів")}
+function cabTop(){const H=ME.h,ym=ymNow(),s=H.m[ym]||0,d=new Date(),mi=d.getMonth(),left=new Date(d.getFullYear(),mi+1,0).getDate()-d.getDate();
+  const ex=Object.entries(ME.br||{}).map(([b,x])=>`${esc(b)} −${fp(x)}%`).concat(Object.keys(ME.fix||{}).map(b=>`${esc(b)} — ваші ціни${(ME.fixMin||{})[b]?` від ${ME.fixMin[b]} шт. позиції`:""}`)).join(" · ");
+  let g="";if(ME.club){const c=CLV.findIndex(x=>x[0]===ME.L),T=CLV[Math.max(c,1)],nx=MN[(mi+1)%12],keep=c>0&&s<T[1];
+    const goal=c<1&&s<T[1]?T:keep?T:CLV.find(x=>x[1]>s);
+    if(goal){const pc=Math.min(100,Math.floor(s/goal[1]*100));const up=CLV.find(x=>x[1]>goal[1]);
+      g=`<div class="czgoal"><div class="czgl"><span>${keep?"Зберегти":"Отримати"} <b>${goal[0]}</b> на ${nx}</span><b>${pc}%</b></div><div class="czbar"><i style="width:${pc}%"></i></div><div class="czgr"><span>${fmt(s)}</span><span>${fmt(goal[1])}</span></div>
+      ${!keep&&c>0?`<div class="czleft ok">✓ ${lvOf(s)[0]} на ${nx} уже ваш</div>`:""}<div class="czleft">Залишилось <b>${fmt(goal[1]-s)}</b></div>${keep&&up?`<div class="cznx">До рівня ${up[0]} (догляд −${up[2]}%, гель-лаки −${up[3]}%) — ще ${fmt(up[1]-s)}</div>`:`<div class="cznx">${goal[0]}: догляд −${goal[2]}%, гель-лаки −${goal[3]}%</div>`}</div>`}
+    else g=`<div class="czgoal"><div class="czleft ok">✓ EXCLUSIVE на ${nx} уже ваш — це найвищий рівень Клубу</div></div>`}
+  return `<div class="czcs"><div><div class="czwho">${esc(ME.name.replace(/\s*\(.*$/,""))} · <button onclick="cabOut()">вийти</button></div><div class="czhd"><b>Замовлення · ${MN[mi]}</b><span>${left?"ще "+dn(left):"останній день"}</span></div><div class="czs">${fmt(Math.round(s))}</div><div class="czlv"><span class="czpill">${esc(ME.lvl)}</span><small>догляд −${fp(ME.other)}% · гель-лаки −${fp(ME.gel)}% · Deeply −${fp(ME.deeply)}%${ex?"<br>"+ex:""}</small></div></div>${g}<div class="czbt"><button data-scroll="kat">До каталогу</button><button data-mot="open">Мої замовлення</button></div></div>${MOV?moHtml():""}`}
+function moHtml(){const H=ME.h,ym=ymNow(),ks=Object.keys(H.m).sort().reverse(),sum=k=>k.reduce((a,x)=>a+H.m[x],0),y=ym.slice(0,4);let t="";
+  const row=(a,s,l,at="",c="")=>`<tr ${at} class="${c}"><td>${a}</td><td class="r">${fmt(Math.round(s))}</td><td class="l">${l||""}</td></tr>`;
+  if(MOT==="m"){const L=[];let d=new Date();d.setDate(1);for(let i=0;i<12;i++){L.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));d.setMonth(d.getMonth()-1)}const sel=MOS||ym;
+    t=`<table>${L.filter(k=>H.m[k]||k===ym).map(k=>row(cap(MN[+k.slice(5)-1])+(k.slice(0,4)!==y?" "+k.slice(0,4):"")+(k===ym?" · поточний":""),H.m[k]||0,"",`data-mo="${k}"`,k===sel?"sel":"")).join("")}</table>`;
+    const iv=(H.inv||[]).filter(x=>x[0].slice(0,7)===sel);t+=`<div class="sub">Накладні за ${MN[+sel.slice(5)-1]}</div>`+(iv.length?`<table>${iv.map(x=>row(x[0].slice(8,10)+"."+x[0].slice(5,7)+" · № "+x[1],x[2],"")).join("")}</table>`:`<div class="note">${sel===ym?"Цього місяця накладних ще немає.":"За цей місяць накладних немає."}</div>`)}
+  else{const G={};ks.forEach(k=>{const n=MOT==="q"?["I","II","III","IV"][Math.floor((+k.slice(5)-1)/3)]+" квартал "+k.slice(0,4):k.slice(0,4)+" рік";(G[n]=G[n]||[]).push(k)});t=`<table>${Object.entries(G).map(([n,k])=>row(n,sum(k),"")).join("")}</table>`}
+  return `<div class="mo" id="mo"><h3>Мої замовлення</h3><div class="tabs">${[["m","Місяці"],["q","Квартали"],["y","Рік"]].map(([k,n])=>`<button data-mot="${k}" class="${MOT===k?"on":""}">${n}</button>`).join("")}</div>${t}<div class="note">Суми — за вашими видатковими накладними, у ваших цінах.${ME.club?" Рівень на наступний місяць залежить від суми поточного.":""}${H.upd?" Оновлено "+esc(H.upd)+".":""}</div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mot],[data-mo]");if(!b||!ME||!ME.h)return;e.stopPropagation();const d=b.dataset;if(d.mo)MOS=d.mo;else if(d.mot==="open"){MOV=MOV?0:1}else MOT=d.mot;const y=scrollY;home();if(d.mot==="open"&&MOV)$("mo").scrollIntoView({block:"start",behavior:"smooth"});else scrollTo(0,y)},true);
+if(CFG.mode==="shop"){const _cb=cabBox;cabBox=function(){return ME&&ME.h?cabTop():_cb()}}
+if(CFG.b2b){const _h3=home;home=function(){_h3();const m=$("main"),i=m.querySelector("details.info-box");
+  if(i&&(ME||innerWidth<980))i.open=false;const ct=$("cats");if(ct){const a=document.createElement("div");a.id="kat";ct.before(a)}
+  if(ME&&ME.h){m.querySelectorAll(".hero,.trust").forEach(x=>x.remove());const c=m.querySelector(".czcs"),o=m.querySelector(".mo");if(o)m.prepend(o);if(c)m.prepend(c)}
+  else if(innerWidth<980){const c=$("cabcode");const box=c&&c.closest(".info-box");if(box)m.prepend(box)}}}
 if(isHome())home();strip();
 })();
 </script>

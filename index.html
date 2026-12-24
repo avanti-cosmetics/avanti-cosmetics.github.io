@@ -184,6 +184,8 @@ h2{font-size:15px;margin:18px 2px 9px;font-weight:700}
 .qty button{border:0;background:#fff;width:36px;height:34px;font-size:19px;color:var(--ink)}
 .qty button:disabled{opacity:.3}
 .qty span{min-width:22px;text-align:center;font-weight:700;font-size:14px}
+.qty .qi{width:46px;min-width:0;height:34px;border:0;border-radius:0;padding:0;margin:0;background:#fff;color:var(--ink);text-align:center;font:inherit;font-weight:700;font-size:16px;outline-offset:-2px}
+.qty .qi:focus{background:#e6f6fc}
 #more{display:block;margin:12px auto;border:1.5px solid var(--ink);background:#fff;border-radius:3px;padding:11px 22px;font-size:14px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:14px;line-height:1.5}
 footer{background:var(--ink);color:#b9c5ca;margin-top:28px;padding:30px 20px 20px;font-size:13.5px;line-height:1.6}
@@ -477,7 +479,7 @@ let view={t:null,b:null,q:"",n:null,s:0,a:0},res=[],shown=0;const STEP=40;
 const isHome=()=>view.t==null&&!view.b&&!view.q&&view.n==null&&!view.s&&!view.a;
 function strip(){$("strip").style.display=isHome()?"none":"flex";$("strip").innerHTML=BRANDS.map(b=>`<button class="${view.b===b?"on":""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}
 function hitItems(){return (CFG.hits||[]).map(h=>{const re=new RegExp(h.re,"i");const m=rows.filter(r=>re.test(r.b+" "+r.n)&&(!h.v||r.v===h.v));if(!m.length)return "";const r=m.find(x=>x.img)||m[0];const q=cart[r.id]||0;
-  const btn=h.q?`<button class="add" data-hq="${esc(h.q)}">Обрати відтінок</button>`:q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
+  const btn=h.q?`<button class="add" data-hq="${esc(h.q)}">Обрати відтінок</button>`:q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
   return `<div class="hit">${hbHtml(r)}${r.img?`<button class="ph" data-z="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="br">${esc(r.b)}</div><div class="nm">${esc(h.t||r.n)}${!h.t&&r.v?" · "+esc(r.v):""}</div><div class="hp">${h.q&&m.length>1?`<small>${m.length} відтінків · </small>`:""}${r.old?`<s>${fmt(r.old)}</s> `:""}${fmt(r.p)}</div>${btn}</div>`}).join("")}
 function home(){let h="";applyHed();const sc=rows.filter(r=>r.sl).length;const pc=rows.filter(r=>r.pm!=null).length;
   h+=heroHtml(pc)+((CFG.hits||[]).length?`<h2 id="hitsT">Хіти продажів</h2><div class="hits" id="hits">${hitItems()}</div>`:"")+trustHtml();h+=`<div style="height:14px"></div>`;
@@ -504,6 +506,16 @@ function list(){
   $("main").innerHTML=h;shown=0;
   if(!res.length)$("list").innerHTML=`<div class="empty">Такого не знайшли.<br>Напишіть нам — підберемо схожий засіб або замовимо потрібний.<br><br><button class="add" data-help="1">Написати нам</button></div>`;
   more();}
+// кількість можна ввести цифрами (напр. 200), а не лише кнопками − і +
+const qi=(r,q)=>`<input class="qi" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" data-qi="${r.id}" value="${q}" aria-label="Кількість, шт.">`;
+let QT;
+function qSet(el){const id=el.dataset.qi,r=byId[id];if(!r)return;const v=el.value.replace(/\D/g,"");if(v===""){el.value=cart[id]||0;return}
+  let n=+v;if(r.st&&n>r.st){n=r.st;toast("На складі є "+r.st+" шт.")}if(n===cart[id]){el.value=n;return}
+  if(n>0)cart[id]=n;else delete cart[id];el.value=n;save();bar();clearTimeout(QT);
+  QT=setTimeout(()=>{const a=document.activeElement;if(a&&a.classList&&a.classList.contains("qi"))return;rerender();bar();if($("sheet").style.display==="flex"){readForm();const b=$("box"),w=$("sheet"),y=b.scrollTop,z=w.scrollTop;sheet();b.scrollTop=y;w.scrollTop=z}},220)}
+document.addEventListener("focusin",e=>{const x=e.target;if(x.dataset&&x.dataset.qi!=null){x.placeholder=x.value;x.value=""}});   // поле очищається, щоб «200» не дописалось до «1»
+document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.qi!=null)qSet(e.target)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.qi!=null){e.preventDefault();e.target.blur()}});
 function card(r){if(r.gk&&GSEL[r.gk]!=null)r=byId[GSEL[r.gk]];const q=cart[r.id]||0;
   const rr=CFG.b2b?(r.rrp?`<div class="rrp">Роздрібна ціна (РРЦ) ${fmt(r.rrp)}<br>Ваш заробіток: <b>${fmt(r.rrp-r.p)}</b></div>`:`<div class="rrp">Засіб для роботи в салоні</div>`):"";
   const pnote=r.pm!=null?`<div class="left" style="color:var(--red);font-weight:600">🔥 ${esc(PM[r.pm].t)} · до ${ddmm(PM[r.pm].to)}</div>${CFG.b2b&&r.rp?`<div class="rrp">Роздрібна ціна за акцією бренду: <b style="color:var(--red)">${fmt(r.rp)}</b></div>`:""}`:"";
@@ -511,7 +523,7 @@ function card(r){if(r.gk&&GSEL[r.gk]!=null)r=byId[GSEL[r.gk]];const q=cart[r.id]
   const fnote=r.fq?`<div class="rrp" style="color:var(--ok)">📦 Від ${r.fqn} шт. цієї позиції (ящик) — ${fmt(r.fq)} за шт.</div>`:"";
   const hnote=r.hb&&CFG.b2b?`<div class="rrp">Hedonic: від 10 шт. у замовленні — −18%, від 100 шт. — −30% від базової ціни</div>`:"";
   const badge=r.old?`<span class="badge">−${Math.round((1-r.p/r.old)*100)}%</span>`:"";
-  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}${fnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div></div>`}
+  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}${fnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div></div>`}
 let PD=null,PDT=0,REVS=null,REVL=0,REVF=0;const DESC={};
 function revLoad(){if(REVL||!CFG.orderUrl)return;REVL=1;const dbg=location.hash==="#revs";const show=t=>{if(dbg)document.body.insertAdjacentHTML("afterbegin",'<pre style="white-space:pre-wrap;font:13px monospace;background:#fff8c5;padding:12px;margin:0;position:relative;z-index:99">'+esc(t)+'</pre>')};aiPost({revs:1}).then(j=>{REVS=(j&&j.d)||{};show("Відповідь сервера: "+JSON.stringify(j).slice(0,1500));if(PD!=null)pdRender();rerender()}).catch(e=>{REVS={};show("Помилка: "+(e&&e.message||e))})}
 if(location.hash==="#revs")setTimeout(revLoad,300);
@@ -537,7 +549,7 @@ function pdText(t){return t.split(/\n\s*\n/).map(p=>{const L=p.split("\n").map(s
   let h="",ul=[];L.forEach(s=>{if(/^[-•–]\s/.test(s))ul.push("<li>"+esc(s.replace(/^[-•–]\s*/,""))+"</li>");else{if(ul.length){h+="<ul>"+ul.join("")+"</ul>";ul=[]}h+="<p>"+esc(s)+"</p>"}});if(ul.length)h+="<ul>"+ul.join("")+"</ul>";return h}).join("")}
 function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh=r.c1%16,D0=DESC[sh],e=D0&&D0!=="…"?D0[String(r.c1)]||{}:null;
   let h=`<div class="pbox"><button class="px" data-pdx="1" aria-label="Закрити">×</button>${r.img?`<img class="pimg" src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="br">${esc(r.b)}</div><h3>${esc(r.n)}</h3>${starLine(r)}${volHtml(r)}
-  <div class="prow"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`;
+  <div class="prow"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`;
   if(CFG.b2b&&r.rrp)h+=`<div class="small">Роздрібна ціна (РРЦ) ${fmt(r.rrp)} · ваш заробіток ${fmt(r.rrp-r.p)}</div>`;
   h+=`<button class="dlink" style="margin-top:10px;font-size:14px" data-aiask="${r.id}">💬 Запитати консультанта про цей товар</button>`;
   if(!e)h+=`<p class="small" style="margin-top:20px">${D0===null?"Опис зараз недоступний.":"Завантажуємо опис…"}</p>`;
@@ -626,7 +638,7 @@ function aiMic(){if(AIREC){aiMicStop();return}if(AIBUSY)return;const R=new AISR(
   try{R.start()}catch(e){AIREC=null;B.classList.remove("on");B.textContent="🎤"}}
 function aiItems(txt){const ids=[...new Set((txt.match(/\[\[(\d+)\]\]/g)||[]).map(x=>+x.slice(2,-2)).filter(i=>byId[i]))];const all=ids.length>1&&ids.some(i=>!cart[i])?`<button class="add" style="margin-top:8px;width:100%" data-aiall="${ids.join(",")}">+ Додати все в кошик (${ids.length})</button>`:"";return aiItems0(txt)+all}
 function aiItems0(txt){return esc(txt).replace(/\[\[MGR\]\]/g,`<button class="add" style="margin-top:8px;width:100%" data-aimgr="1">👤 Передати менеджеру</button>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(\d+)\]\]/g,(m,id)=>{const r=byId[+id];if(!r)return"";const q=cart[r.id]||0;
-  return `<div class="ai-it">${r.img?`<img src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`})}
+  return `<div class="ai-it">${r.img?`<img src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`})}
 function aiRender(){const L=$("aiLog");if(!L)return;let h=`<div class="am a">${esc(AI_INTRO[CFG.mode]||AI_INTRO.b2c)}</div>`;
   if(!AIH.length)h+=`<div class="aiq">${(AI_Q[CFG.mode]||AI_Q.b2c).map(q=>`<button data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
   AIH.forEach(m=>{h+=m.form?aiMgrHtml():`<div class="am ${m.r}">${m.r==="a"?aiItems(m.t):m.img?`<img class="aiph" src="${m.img}" alt="">${esc(m.cap||"")}`:esc(m.t)}</div>`});if(AIBUSY)h+=`<div class="am a">Підбираю…</div>`;L.innerHTML=h;L.scrollTop=L.scrollHeight}
@@ -706,7 +718,7 @@ function bar(){const{n,s}=totals();$("cart").style.display=n?"block":"none";cons
 function sheet(){const{n,s}=totals();if(!n){$("sheet").style.display="none";return}
   const items=Object.keys(cart).map(id=>byId[id]).filter(Boolean);
   let h=`<div class="sh-h"><b>Ваше замовлення</b><button class="x" data-close="1">×</button></div>`;
-  h+=items.map(r=>`<div class="line"><div class="info"><div class="br">${esc(r.b)}</div><div class="nm">${esc(r.n)}${r.v?" · "+esc(r.v):""}</div><div class="vol">${fmt(r.p)} × ${cart[r.id]} = ${fmt(r.p*cart[r.id])}</div></div><div class="qty"><button data-m="${r.id}">−</button><span>${cart[r.id]}</span><button data-a="${r.id}" ${r.st&&cart[r.id]>=r.st?"disabled":""}>+</button></div></div>`).join("");
+  h+=items.map(r=>`<div class="line"><div class="info"><div class="br">${esc(r.b)}</div><div class="nm">${esc(r.n)}${r.v?" · "+esc(r.v):""}</div><div class="vol">${fmt(r.p)} × ${cart[r.id]} = ${fmt(r.p*cart[r.id])}</div></div><div class="qty"><button data-m="${r.id}">−</button>${qi(r,cart[r.id])}<button data-a="${r.id}" ${r.st&&cart[r.id]>=r.st?"disabled":""}>+</button></div></div>`).join("");
   const d=delivery(s),got=gifts(s),g=nextGoal(s);
   h+=`<div class="sum"><span>Разом</span><b>${fmt(s)}</b></div>`;
   const up=upsellRow(s);if(up)h+=`<div class="dl">💡 До безкоштовної доставки бракує ${fmt(CFG.free-s)}. Додайте зубну щітку <b>Apriori ${esc(up.n.replace(/зубна щітка/i,"").trim())}</b> за ${fmt(up.p)} — гарна річ для себе або в подарунок.<br><br><button class="add" data-a="${up.id}">+ Додати щітку</button></div>`;
@@ -1181,7 +1193,7 @@ const LOGO={};Object.entries({"Adore":"adore","AG Skin":"agskin","Anagana":"anag
 function brandGrid(){return `<div class="bgr">`+BRANDS.filter(b=>!/набори/.test(b)).map(b=>`<button data-xb="${esc(b)}">${LOGO[b]?`<img class="lg" src="${LOGO[b]}" alt="${esc(b)}">`:`<b>${esc(b)}</b>`}${CTRY[b]?`<small>${CTRY[b]}</small>`:""}</button>`).join("")+`</div>`}
 /* ---- акційні товари каруселлю (картки як у хітах) ---- */
 function promoItems(){const seen=new Set();const L=rows.filter(r=>r.pm!=null&&r.img&&r.t<=12&&!seen.has(r.b+r.n)&&seen.add(r.b+r.n));const by={};L.forEach(r=>(by[r.b]=by[r.b]||[]).push(r));const out=[];for(let k=0;out.length<14&&k<20;k++)Object.values(by).forEach(a=>{if(a[k]&&out.length<14)out.push(a[k])});return out.map(r=>{const q=cart[r.id]||0;
-  const btn=q?`<div class="qty"><button data-m="${r.id}">−</button><span>${q}</span><button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
+  const btn=q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
   return `<div class="hit">${hbHtml(r)}<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}">${im(r)}</button><div class="br">${esc(r.b)}</div><div class="nm">${esc(r.n)}${r.v?" · "+esc(r.v):""}</div><div class="hp">${r.old?`<s>${fmt(r.old)}</s> `:""}${fmt(r.p)}</div>${btn}</div>`}).join("")}
 const carousel=(id,inner)=>`<div class="cw"><button class="ar l" data-car="${id}" data-dir="-1" aria-label="Назад">‹</button><div class="hits" id="${id}">${inner}</div><button class="ar r" data-car="${id}" data-dir="1" aria-label="Далі">›</button></div>`;
 /* ---- нова головна для покупців ---- */

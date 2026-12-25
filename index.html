@@ -428,14 +428,16 @@ const I={
 19:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
 20:'<path d="M10 2.5h4"/><path d="M10.5 2.5v15a1.5 1.5 0 0 0 3 0v-15"/><path d="M10.5 11h3"/>'};
 const svg=t=>`<svg viewBox="0 0 24 24">${I[t]||I[3]}</svg>`;
+const iu=r=>r.fid?"https://lh3.googleusercontent.com/d/"+r.fid+"=w700":CFG.imgBase+r.img+".webp";   // fid — фото нової позиції з 1С
 const BUYT=CFG.b2b?"+ Додати":"Купити";
 const GROUPS=CFG.b2b?[["Волосся",[0,1,2,3,4,5]],["Професійне фарбування",[17,18,19]],["Обличчя і тіло",[7,8,6,16]],["Нігті",[9,10,11,12]],["Ще",[13,14,20,15]]]
  :[["Волосся",[0,1,2,3,4,5]],["Обличчя і тіло",[7,8,6,16]],["Нігті",[9,10,11,12]],["Ще",[13,14,15]]];
 const NEEDS=[["Сухе волосся","зволож|hydrat|moist"],["Пошкоджене","відновл|repair|реконстр|кератин|rebuild|пошкодж|restor"],["Фарбоване","фарбован|color care|захист кольору|colou?r"],["Блонд, без жовтизни","блонд|blond|жовт|silver|purple|yellow"],["Об'єм","об.єм|volume"],["Кучері","кучер|локон|curl"],["Випадіння, ріст","випад|ріст|росту|loss|rescue"],["Лупа, жирна шкіра","луп|dandruff|жирн|sebum|нормаліз|себор|балансу"],["Пухнасте, неслухняне","розгладж|пухнаст|frizz|smooth|discipline|слухнян"]];
 const ORDER=["AVANTI · набори","Deeply","Daeng Gi Meo Ri","RR Line","Moroccanoil","C:EHKO","Echosline","Emmebi Italia","Bbcos","Palco","Mielle","GK Hair","Mais","Meloni","Lumene","Bourjois","Max Factor","AG Skin","Dermaskill","Robeauty","Hedonic","Apriori","Siller","PNB","Adore"];
-const DSET=new Set(D.ds||[]);const rows=D.r.map((r,i)=>{let n=r[1],v="";const m=n.match(/\s*\(([^()]*\d[^()]*)\)\s*(\(банка\)|\(з пензлем\))?\s*$/);if(m){v=m[1].replace(/\.$/,"");n=n.slice(0,m.index)+(m[2]?" "+m[2]:"")}
+const DSET=new Set(D.ds||[]);const mkRow=(r,i,k1,im)=>{let n=r[1],v="";const m=n.match(/\s*\(([^()]*\d[^()]*)\)\s*(\(банка\)|\(з пензлем\))?\s*$/);if(m){v=m[1].replace(/\.$/,"");n=n.slice(0,m.index)+(m[2]?" "+m[2]:"")}
   const bx=!!(CFG.box&&new RegExp(CFG.box.re,"i").test(D.b[r[0]]+" "+r[1]));
-  return{id:i,ds:DSET.has(i),c1:(D.k||[])[i]||0,bx:bx,img:(D.img||{})[i]||"",hb:r[7]||0,bs:r[8]||0,b:D.b[r[0]],n:n.trim(),v:v,p:r[2],t:r[3],rrp:r[4]||0,old:r[5]||0,st:r[6]||0,k:(D.b[r[0]]+" "+r[1]+" "+D.t[r[3]]).toLowerCase().replace(/[’'ʼ]/g,"'").replace(/c:ehko/g,"c:ehko cehko ехко")}});
+  return{id:i,ds:DSET.has(i),c1:k1,bx:bx,img:im,hb:r[7]||0,bs:r[8]||0,b:D.b[r[0]],n:n.trim(),v:v,p:r[2],t:r[3],rrp:r[4]||0,old:r[5]||0,st:r[6]||0,k:(D.b[r[0]]+" "+r[1]+" "+D.t[r[3]]).toLowerCase().replace(/[’'ʼ]/g,"'").replace(/c:ehko/g,"c:ehko cehko ехко")}};
+const rows=D.r.map((r,i)=>mkRow(r,i,(D.k||[])[i]||0,(D.img||{})[i]||""));
 {const HD=CFG.hide||[];for(let j=rows.length-1;j>=0;j--)if(HD.includes(rows[j].c1))rows.splice(j,1)}
 const bi=b=>{const i=ORDER.indexOf(b);return i<0?99:i};rows.sort((a,b)=>((a.img?0:1)-(b.img?0:1))||(bi(a.b)-bi(b.b)));
 const byId={};rows.forEach(r=>byId[r.id]=r);
@@ -474,13 +476,13 @@ const KEY="avanti_cart_"+CFG.mode;
 let cart={};try{cart=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 let form={pay:"post",dlv:"branch",who:"salon"};try{Object.assign(form,JSON.parse(localStorage.getItem("avanti_form_"+CFG.mode)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart));localStorage.setItem("avanti_form_"+CFG.mode,JSON.stringify(form))}catch(e){}};
-for(const id in cart)if(!byId[id])delete cart[id];
+for(const id in cart)if(!byId[id]&&!(CFG.orderUrl&&+id>=1e6))delete cart[id];   // ≥1e6 — нові позиції з 1С, вони додаються нижче
 let view={t:null,b:null,q:"",n:null,s:0,a:0},res=[],shown=0;const STEP=40;
 const isHome=()=>view.t==null&&!view.b&&!view.q&&view.n==null&&!view.s&&!view.a;
 function strip(){$("strip").style.display=isHome()?"none":"flex";$("strip").innerHTML=BRANDS.map(b=>`<button class="${view.b===b?"on":""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}
 function hitItems(){return (CFG.hits||[]).map(h=>{const re=new RegExp(h.re,"i");const m=rows.filter(r=>re.test(r.b+" "+r.n)&&(!h.v||r.v===h.v));if(!m.length)return "";const r=m.find(x=>x.img)||m[0];const q=cart[r.id]||0;
   const btn=h.q?`<button class="add" data-hq="${esc(h.q)}">Обрати відтінок</button>`:q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
-  return `<div class="hit">${hbHtml(r)}${r.img?`<button class="ph" data-z="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="br">${esc(r.b)}</div><div class="nm">${esc(h.t||r.n)}${!h.t&&r.v?" · "+esc(r.v):""}</div><div class="hp">${h.q&&m.length>1?`<small>${m.length} відтінків · </small>`:""}${r.old?`<s>${fmt(r.old)}</s> `:""}${fmt(r.p)}</div>${btn}</div>`}).join("")}
+  return `<div class="hit">${hbHtml(r)}${r.img?`<button class="ph" data-z="${r.id}"><img loading="lazy" src="${iu(r)}" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="br">${esc(r.b)}</div><div class="nm">${esc(h.t||r.n)}${!h.t&&r.v?" · "+esc(r.v):""}</div><div class="hp">${h.q&&m.length>1?`<small>${m.length} відтінків · </small>`:""}${r.old?`<s>${fmt(r.old)}</s> `:""}${fmt(r.p)}</div>${btn}</div>`}).join("")}
 function home(){let h="";applyHed();const sc=rows.filter(r=>r.sl).length;const pc=rows.filter(r=>r.pm!=null).length;
   h+=heroHtml(pc)+((CFG.hits||[]).length?`<h2 id="hitsT">Хіти продажів</h2><div class="hits" id="hits">${hitItems()}</div>`:"")+trustHtml();h+=`<div style="height:14px"></div>`;
   h+=cabBox();
@@ -517,13 +519,13 @@ document.addEventListener("focusin",e=>{const x=e.target;if(x.dataset&&x.dataset
 document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.qi!=null)qSet(e.target)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.qi!=null){e.preventDefault();e.target.blur()}});
 function card(r){if(r.gk&&GSEL[r.gk]!=null)r=byId[GSEL[r.gk]];const q=cart[r.id]||0;
-  const rr=CFG.b2b?(r.rrp?`<div class="rrp">Роздрібна ціна (РРЦ) ${fmt(r.rrp)}<br>Ваш заробіток: <b>${fmt(r.rrp-r.p)}</b></div>`:r.t===9?"":`<div class="rrp">Засіб для роботи в салоні</div>`):"";
+  const rr=CFG.b2b?(r.rrp&&r.rrp<=r.p?"":r.rrp?`<div class="rrp">Роздрібна ціна (РРЦ) ${fmt(r.rrp)}<br>Ваш заробіток: <b>${fmt(r.rrp-r.p)}</b></div>`:r.t===9?"":`<div class="rrp">Засіб для роботи в салоні</div>`):"";
   const pnote=r.pm!=null?`<div class="left" style="color:var(--red);font-weight:600">🔥 ${esc(PM[r.pm].t)} · до ${ddmm(PM[r.pm].to)}</div>${CFG.b2b&&r.rp?`<div class="rrp">Роздрібна ціна за акцією бренду: <b style="color:var(--red)">${fmt(r.rp)}</b></div>`:""}`:"";
   const bnote=r.bx&&CFG.box?`<div class="rrp" style="color:var(--ok)">🎁 Від ${CFG.box.qty} шт. цієї позиції — −${CFG.box.pct}% від базової ціни</div>`:"";
   const fnote=r.fq?`<div class="rrp" style="color:var(--ok)">📦 Від ${r.fqn} шт. цієї позиції (ящик) — ${fmt(r.fq)} за шт.</div>`:"";
   const hnote=r.hb&&CFG.b2b?`<div class="rrp">Hedonic: від 10 шт. у замовленні — −18%, від 100 шт. — −30% від базової ціни</div>`:"";
   const badge=r.old?`<span class="badge">−${Math.round((1-r.p/r.old)*100)}%</span>`:"";
-  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}${fnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div></div>`}
+  return `<div class="item">${hbHtml(r)}${r.img?`<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}"><img loading="lazy" src="${iu(r)}" alt=""></button>`:`<div class="ph">${svg(r.t)}</div>`}<div class="info"><div class="br">${esc(r.b)}${badge}</div><div class="nm">${r.ds?`<button class="nmb" data-pd="${r.id}">${esc(r.n)}</button>`:esc(r.n)}</div>${starLine(r)}${volHtml(r)}${r.ds?`<button class="dlink" data-pd="${r.id}">Опис, склад і застосування ›</button>`:""}${r.st?(r.st<=3?`<div class="left">Залишилось: ${r.st} шт.</div>`:`<div class="left" style="color:#008a4a">В наявності</div>`):""}${pnote}${rr}${hnote}${bnote}${fnote}</div><div class="side"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div></div>`}
 let PD=null,PDT=0,REVS=null,REVL=0,REVF=0;const DESC={};
 function revLoad(){if(REVL||!CFG.orderUrl)return;REVL=1;const dbg=location.hash==="#revs";const show=t=>{if(dbg)document.body.insertAdjacentHTML("afterbegin",'<pre style="white-space:pre-wrap;font:13px monospace;background:#fff8c5;padding:12px;margin:0;position:relative;z-index:99">'+esc(t)+'</pre>')};aiPost({revs:1}).then(j=>{REVS=(j&&j.d)||{};show("Відповідь сервера: "+JSON.stringify(j).slice(0,1500));if(PD!=null)pdRender();rerender()}).catch(e=>{REVS={};show("Помилка: "+(e&&e.message||e))})}
 if(location.hash==="#revs")setTimeout(revLoad,300);
@@ -548,9 +550,10 @@ function openPd(id){const r=byId[id];if(!r)return;PD=id;PDT=0;REVF=0;if(r.c1)try
 function pdText(t){return t.split(/\n\s*\n/).map(p=>{const L=p.split("\n").map(s=>s.trim()).filter(Boolean);if(L.length&&L.every(s=>/^[-•–]\s/.test(s)))return"<ul>"+L.map(s=>"<li>"+esc(s.replace(/^[-•–]\s*/,""))+"</li>").join("")+"</ul>";
   let h="",ul=[];L.forEach(s=>{if(/^[-•–]\s/.test(s))ul.push("<li>"+esc(s.replace(/^[-•–]\s*/,""))+"</li>");else{if(ul.length){h+="<ul>"+ul.join("")+"</ul>";ul=[]}h+="<p>"+esc(s)+"</p>"}});if(ul.length)h+="<ul>"+ul.join("")+"</ul>";return h}).join("")}
 function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh=r.c1%16,D0=DESC[sh],e=D0&&D0!=="…"?D0[String(r.c1)]||{}:null;
-  let h=`<div class="pbox"><button class="px" data-pdx="1" aria-label="Закрити">×</button>${r.img?`<img class="pimg" src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="br">${esc(r.b)}</div><h3>${esc(r.n)}</h3>${starLine(r)}${volHtml(r)}
+  let h=`<div class="pbox"><button class="px" data-pdx="1" aria-label="Закрити">×</button>${r.img?`<img class="pimg" src="${iu(r)}" alt="">`:""}<div class="br">${esc(r.b)}</div><h3>${esc(r.n)}</h3>${starLine(r)}${volHtml(r)}
   <div class="prow"><div class="pr">${r.old?`<div class="old">${fmt(r.old)}</div>`:""}${fmt(r.p)}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}" ${r.st&&q>=r.st?"disabled":""}>+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`;
-  if(CFG.b2b&&r.rrp)h+=`<div class="small">Роздрібна ціна (РРЦ) ${fmt(r.rrp)} · ваш заробіток ${fmt(r.rrp-r.p)}</div>`;
+  if(r.st)h+=`<div class="small" style="color:#008a4a">${r.st&&r.st<=3?"Залишилось: "+r.st+" шт.":"В наявності"}</div>`;
+  if(CFG.b2b&&r.rrp>r.p)h+=`<div class="small">Роздрібна ціна (РРЦ) ${fmt(r.rrp)} · ваш заробіток ${fmt(r.rrp-r.p)}</div>`;
   h+=`<button class="dlink" style="margin-top:10px;font-size:14px" data-aiask="${r.id}">💬 Запитати консультанта про цей товар</button>`;
   if(!e)h+=`<p class="small" style="margin-top:20px">${D0===null?"Опис зараз недоступний.":"Завантажуємо опис…"}</p>`;
   else{const ch=e.c||[],get=k=>(ch.find(x=>x[0]===k)||[])[1];
@@ -569,7 +572,7 @@ function pdRender(){const r=byId[PD];if(!r)return;const q=cart[r.id]||0;const sh
 const GENW=new Set("shampoo mask cream conditioner treatment spray oil serum gel mascara lotion ml base top color the for hair mini new black brown and with balm fluid powder tonic toner scrub peeling primer".split(" "));
 function serW(r){const w=[];for(const t of r.n.split(/\s+/)){if(/[А-Яа-яІіЇїЄєҐґ]/.test(t))break;const x=t.toLowerCase().replace(/[^a-z0-9+&'-]/g,"");if(!x||/\d/.test(x)||GENW.has(x))continue;w.push(x)}return w.slice(0,w.length>=4?3:2)}
 function uniqN(a){const s=new Set();return a.filter(x=>{const k=x.b+"|"+x.n;if(s.has(k))return false;s.add(k);return true})}
-function miniCard(x){return `<div class="hit">${hbHtml(x)}${x.img?`<button class="ph" data-pd="${x.id}"><img loading="lazy" src="${CFG.imgBase}${x.img}.webp" alt=""></button>`:`<button class="ph" data-pd="${x.id}">${svg(x.t)}</button>`}<div class="br">${esc(x.b)}</div><div class="nm">${esc(x.n)}${x.v?" · "+esc(x.v):""}</div><div class="hp">${x.old?`<s>${fmt(x.old)}</s> `:""}${fmt(x.p)}</div><button class="add" data-pd="${x.id}">Детальніше</button></div>`}
+function miniCard(x){return `<div class="hit">${hbHtml(x)}${x.img?`<button class="ph" data-pd="${x.id}"><img loading="lazy" src="${iu(x)}" alt=""></button>`:`<button class="ph" data-pd="${x.id}">${svg(x.t)}</button>`}<div class="br">${esc(x.b)}</div><div class="nm">${esc(x.n)}${x.v?" · "+esc(x.v):""}</div><div class="hp">${x.old?`<s>${fmt(x.old)}</s> `:""}${fmt(x.p)}</div><button class="add" data-pd="${x.id}">Детальніше</button></div>`}
 function pdRel(r){let h="";const k=serW(r).join(" ");
   let S=k?rows.filter(x=>x.b===r.b&&x.n!==r.n&&serW(x).slice(0,k.split(" ").length).join(" ")===k):[];let st="Товари цієї серії";
   if(S.length<2){S=rows.filter(x=>x.b===r.b&&x.n!==r.n);st="Ще від "+esc(r.b)}
@@ -638,7 +641,7 @@ function aiMic(){if(AIREC){aiMicStop();return}if(AIBUSY)return;const R=new AISR(
   try{R.start()}catch(e){AIREC=null;B.classList.remove("on");B.textContent="🎤"}}
 function aiItems(txt){const ids=[...new Set((txt.match(/\[\[(\d+)\]\]/g)||[]).map(x=>+x.slice(2,-2)).filter(i=>byId[i]))];const all=ids.length>1&&ids.some(i=>!cart[i])?`<button class="add" style="margin-top:8px;width:100%" data-aiall="${ids.join(",")}">+ Додати все в кошик (${ids.length})</button>`:"";return aiItems0(txt)+all}
 function aiItems0(txt){return esc(txt).replace(/\[\[MGR\]\]/g,`<button class="add" style="margin-top:8px;width:100%" data-aimgr="1">👤 Передати менеджеру</button>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[\[(\d+)\]\]/g,(m,id)=>{const r=byId[+id];if(!r)return"";const q=cart[r.id]||0;
-  return `<div class="ai-it">${r.img?`<img src="${CFG.imgBase}${r.img}.webp" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`})}
+  return `<div class="ai-it">${r.img?`<img src="${iu(r)}" alt="">`:""}<div class="t"><b>${esc(r.b)}</b>${esc(r.n)}${r.v?" · "+esc(r.v):""}<br>${fmt(r.p)}${r.ds?` · <button class="dlink" data-pd="${r.id}">опис ›</button>`:""}</div>${q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`}</div>`})}
 function aiRender(){const L=$("aiLog");if(!L)return;let h=`<div class="am a">${esc(AI_INTRO[CFG.mode]||AI_INTRO.b2c)}</div>`;
   if(!AIH.length)h+=`<div class="aiq">${(AI_Q[CFG.mode]||AI_Q.b2c).map(q=>`<button data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
   AIH.forEach(m=>{h+=m.form?aiMgrHtml():`<div class="am ${m.r}">${m.r==="a"?aiItems(m.t):m.img?`<img class="aiph" src="${m.img}" alt="">${esc(m.cap||"")}`:esc(m.t)}</div>`});if(AIBUSY)h+=`<div class="am a">Підбираю…</div>`;L.innerHTML=h;L.scrollTop=L.scrollHeight}
@@ -806,7 +809,7 @@ document.body.addEventListener("click",e=>{const b=e.target.closest("button");if
   else if(d.gv!=null){const r=byId[+d.gv];if(r){GSEL[r.gk]=r.id;if(b.closest("#pd"))openPd(r.id);else rerender()}}
   else if(d.pd!=null){openPd(+d.pd)}
   else if(d.pdx!=null){closePd()}
-  else if(d.z!=null){const r=byId[d.z];const z=$("zoom");z.innerHTML=`<img src="${CFG.imgBase}${r.img}.webp"><div>${esc(r.b)} · ${esc(r.n)}${r.v?" · "+esc(r.v):""}<br><b>${fmt(r.p)}</b></div>`;z.style.display="flex"}
+  else if(d.z!=null){const r=byId[d.z];const z=$("zoom");z.innerHTML=`<img src="${iu(r)}"><div>${esc(r.b)} · ${esc(r.n)}${r.v?" · "+esc(r.v):""}<br><b>${fmt(r.p)}</b></div>`;z.style.display="flex"}
   else if(d.n!=null)go({n:+d.n});
   else if(d.sale)go({s:1});
   else if(d.promo)go({a:1});
@@ -1170,7 +1173,7 @@ const B2C=!CFG.b2b;
 const ICO={shield:'<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',ret:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',star:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`;
 const pick=re=>rows.find(r=>r.img&&re.test(r.b+" "+r.n));
-const im=r=>r?`<img loading="lazy" src="${CFG.imgBase}${r.img}.webp" alt="">`:"";
+const im=r=>r?`<img loading="lazy" src="${iu(r)}" alt="">`:"";
 const today=new Date().toISOString().slice(0,10);
 const live=s=>(!s.from||today>=s.from)&&(!s.until||today<=s.until);
 const promoN=rows.filter(r=>r.pm!=null).length, saleN=rows.filter(r=>r.sl).length;
@@ -1310,6 +1313,62 @@ if(CFG.mode==="shop"){let noCode=false;const _send=send;send=function(){if(ME||n
   $("askc").onkeydown=e=>{if(e.key==="Enter")$("asky").click()};
   $("askn").onclick=()=>{noCode=true;o.remove();_send()};
   o.onclick=e=>{if(e.target===o)o.remove()}}}
+/* ---- ціни й залишки з 1С (оновлюються кожні 5 хв, поки ввімкнено комп'ютер з 1С) ---- */
+if(CFG.orderUrl){const LK="avanti_live_"+CFG.mode,BM=CFG.mode==="b2c"?"b2c":"b2b";let SIG="";
+  const kOf=r=>r.b==="Deeply"?.77:(CFG.mode==="shop"||r.b==="Hedonic")?.91:.90;
+  // категорія нової позиції — за словами в назві, за найсхожішими товарами цього бренду (перевірено на каталозі: 95%)
+  const KR=[[20,/тестер|пробник/],[13,/набір|набор/],[18,/окисн|оксид|окислюв/],[0,/шампун/],[1,/кондиц|бальзам(?!.*губ)/]],TW=/^(шампун|кондиц|бальза|маска|маски|спрей|сирова|олія|олійка|крем|лосьйо|лак|гель|база|топ|фарба|набір|пінка|мус|віск|туш|помада|тестер|окисни|порошо|філер|флюїд|скраб|тонік|пилка|баф|пензли|рідина|молочк|ампули|патчі|пудра|румяна|олівец)/;
+  const wds=x=>x.toLowerCase().replace(/[’'ʼ"«»]/g,"").split(/[^a-zа-яіїєґ]+/).filter(w=>w.length>2).map(w=>w.slice(0,6));
+  const tyG=(b,n)=>{const R=rows.filter(r=>r.b===b&&r.id<1e6),l=n.toLowerCase();if(!R.length)return 14;if(gelB(b)&&/(^|[\s(])(база|топ|base|top)(?=[\s,(]|$)/.test(l)&&!/тестер|набір/.test(l))return 10;for(const[t,x]of KR)if(x.test(l)&&(t===20||R.some(r=>r.t===t)))return t;
+    const df={},w=[...new Set(wds(n))],S=R.map(r=>{const q=new Set(wds(r.n+" "+(r.v||"")));q.forEach(x=>df[x]=(df[x]||0)+1);return[q,r.t]}),k=x=>Math.log(1+R.length/(df[x]||.5))*(TW.test(x)?3:1),s={};
+    S.map(([q,t])=>{let a=0,u=0;w.forEach(x=>{u+=k(x);if(q.has(x))a+=k(x)});q.forEach(x=>{if(!w.includes(x))u+=k(x)});return[a/(u||1),t]}).sort((a,b)=>b[0]-a[0]).slice(0,3).forEach(([a,t])=>s[t]=(s[t]||0)+a);
+    return +Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]};
+  const ap=j=>{if(!j||!j.ok)return false;const sg=JSON.stringify(j);if(sg===SIG)return false;SIG=sg;let ch=0;
+    rows.forEach(r=>{const s=r.dy;if(!s)return;ch=1;r.dy=null;if(!CFG.b2b){if(r.p0!=null)r.p=r.p0;else if(r.rp&&r.old)r.p=r.old;r.p0=null}r.old=0;r.pm=s[0];r.pf=s[1];r.rp=s[2];r.fx=s[3];if(!CFG.b2b&&r.pm!=null&&r.rp){r.old=r.p;r.p=r.rp}});
+    if(CFG.b2b&&j.b){const B={};j.b.split(",").forEach(x=>{const i=x.indexOf(":");B[x.slice(0,i)]=+x.slice(i+1)});
+      rows.forEach(r=>{const n=B[r.c1];if(!n||!r.bs)return;if(r.b0==null)r.b0=r.bs;
+        if(Math.abs(n-r.bs)<.005)return;ch=1;r.bs=n;const p=r2(n*kOf(r));
+        if(r.hb)r.hb=n;else if(r.sl){r.old=p;r.p=r2(n*.75)}else r.pb=r.p=p});
+      if(ch&&ME)reprice()}
+    if(j.r){const P={};j.r.split(",").forEach(x=>{const i=x.indexOf(":");P[x.slice(0,i)]=+x.slice(i+1)});
+      rows.forEach(r=>{const n=P[r.c1];if(!n)return;
+        if(CFG.b2b){if(Math.abs((r.rrp||0)-n)>.004){r.rrp=n;ch=1}return}
+        const cur=r.sl||(r.pm!=null&&r.rp)?r.old:r.p0!=null?r.p0:r.p;if(Math.abs(cur-n)<.005)return;ch=1;
+        if(r.sl){r.p=r2(r.p*n/r.old);r.old=n}
+        else if(r.pm!=null&&r.rp){if(r.rp<n)r.old=n;else{r.old=0;r.p=n}}
+        else{r.p=n;if(r.p0!=null)r.p0=n}})}
+    if(j.n){const has={},on={};rows.forEach(r=>{if(r.id<1e6)has[r.c1]=r});(CFG.hide||[]).forEach(c=>has[c]=has[c]||1);
+      j.n.forEach(([c,b,n,bs,rr,f])=>{const id=1e6+c;if(has[c]){if(cart[id]&&has[c].id!=null){cart[has[c].id]=(cart[has[c].id]||0)+cart[id];delete cart[id];save()}return}
+        let bi0=D.b.indexOf(b);if(bi0<0&&CFG.mode==="b2c")return;if(bi0<0)bi0=D.b.push(b)-1;on[id]=1;
+        const old=byId[id];if(old){if(old.nm0===n&&old.fid===f&&old.bs===bs&&(CFG.b2b?old.rrp:old.p)===rr)return;rows.splice(rows.indexOf(old),1);tCount[old.t]--}
+        const t=old&&old.nm0===n?old.t:tyG(b,n);if(CFG.mode==="b2c"&&(t>=17||/тестер|пробник/i.test(n)))return;
+        const r=mkRow([bi0,n,0,t,CFG.b2b?rr:0,0,0,b==="Hedonic"&&CFG.b2b?bs:0,bs],id,c,f?"1C":"");r.fid=f;r.nm0=n;r.sl=false;r.p=r.hb?r2(bs*.91):CFG.b2b?r2(bs*kOf(r)):rr;if(CFG.b2b)r.pb=r.p;
+        byId[id]=r;tCount[t]=(tCount[t]||0)+1;let at=rows.findIndex(x=>x.b===b&&!!x.img===!!r.img);rows.splice(at<0?rows.length:at,0,r);ch=1});
+      for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(r.id>=1e6&&!on[r.id]){rows.splice(i,1);delete byId[r.id];tCount[r.t]--;if(cart[r.id]){delete cart[r.id];save()}ch=1}}
+      if(ch&&ME)reprice()}
+    const Z=j.z||{};
+    for(let i=rows.length-1;i>=0;i--){const r=rows[i];
+      if(r.st){const q=Z[r.c1];if(q==null||q===r.st)continue;ch=1;
+        if(q>0){r.st=q;if(cart[r.id]>q){cart[r.id]=q;save()}}
+        else{rows.splice(i,1);delete byId[r.id];rows.forEach(x=>{if(x.gv&&x.gv.includes(r.id))x.gv=x.gv.filter(y=>y!==r.id)});if(res.includes(r))res=res.filter(x=>x!==r);
+          if(cart[r.id]){delete cart[r.id];save();setTimeout(()=>toast("«"+r.n+"» закінчився — прибрали з кошика"),600)}}}}
+    /* акції з Telegram: діють за датами; якщо на товар уже є акція — лишається вигідніша для клієнта */
+    (j.a||[]).forEach(([t,f,to,k,q,cs,kr])=>{const m={t,f,to};if(!pmOn(m)||!(k>.05&&k<1))return;const tr=q&&q.length?q.filter(x=>x[0]>1&&x[1]>.05&&x[1]<1):[];if(tr.length)m.tiers=tr;let ix=-1;const S=new Set(cs);
+      rows.forEach(r=>{if(!S.has(r.c1)||r.sl||r.hb||r.b==="Deeply")return;const s=r.dy||[r.pm,r.pf,r.rp,r.fx];
+        if(r.pm!=null){if(r.fx)return;const T=PM[r.pm].tiers,o=T?Math.min(...T.map(x=>x[1])):CFG.b2b?(r.pf||1):(r.rp&&r.old?r.rp/r.old:1);if(T&&!tr.length?k>o:o<=k+1e-9)return;
+          if(!CFG.b2b){if(r.p0!=null){r.p=r.p0;r.p0=null}else if(r.rp&&r.old)r.p=r.old;r.old=0}}
+        if(ix<0)ix=PM.push(m)-1;r.dy=s;r.pm=ix;r.pf=k;r.fx=0;r.rp=CFG.b2b&&kr&&r.rrp?Math.round(r.rrp*kr):0;r.old=0;ch=1;
+        if(!CFG.b2b&&!tr.length){r.rp=r2(r.p*k);r.old=r.p;r.p=r.rp}})});
+    if(ch)applyHed();return !!ch};
+  const WK=LK+"_w",get=()=>{try{if(+localStorage.getItem(WK)>Date.now())return}catch(e){}   // сервер ще без даних — наступна спроба за 15 хв
+    return aiPost({kab:"-",sz:1,m:BM}).then(j=>{if(!j||!j.ok){try{localStorage.setItem(WK,Date.now()+9e5)}catch(e){}return}try{localStorage.setItem(LK,JSON.stringify(j))}catch(e){}
+    show(j)}).catch(()=>{})};
+  const show=j=>{if($("sheet").style.display==="flex"){setTimeout(()=>show(j),4000);return}   // відкрите замовлення не чіпаємо
+    if(!ap(j))return;bar();const a=document.activeElement,typ=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    if(typ&&a.id!=="q")return;if(isHome()){const y=scrollY;if(!typ){home();scrollTo(0,y)}else rerender()}else rerender()};
+  try{ap(JSON.parse(localStorage.getItem(LK)||"null"))}catch(e){}
+  document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG"||!/googleusercontent\.com\/d\//.test(i.src))return;i.src="https://drive.google.com/thumbnail?id="+i.src.split("/d/")[1].split("=")[0]+"&sz=w700"},true);
+  setTimeout(get,900);setInterval(()=>{if(!document.hidden)get()},300000)}
 if(isHome())home();strip();
 })();
 </script>

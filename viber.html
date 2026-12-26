@@ -5,11 +5,14 @@
 <script>
 // Номер і текст стоять після «#»: вони лишаються у вашому телефоні й на сервер не передаються
 var q=new URLSearchParams(location.hash.slice(1)),n=(q.get("n")||"").replace(/\D/g,""),t="",$=function(i){return document.getElementById(i)};
-try{var b=(q.get("t")||"").replace(/-/g,"+").replace(/_/g,"/");t=new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)}))}catch(e){}
+function u8(k){var b=(q.get(k)||"").replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})}
+function show(){$("t").textContent=t;$("t").hidden=!t;$("cp").hidden=!t}
+try{t=new TextDecoder().decode(u8("t"))}catch(e){}
+if(q.get("z")){try{new Response(new Blob([u8("z")]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(function(x){t=x;show()},function(){})}catch(e){}}
 var ok=/^380\d{9}$/.test(n);
 if(!ok){$("h").textContent="Немає номера клієнта";$("n").textContent="Відкрийте цю сторінку кнопкою під замовленням у Telegram.";$("go").hidden=true}
 else $("n").textContent="+"+n.replace(/^(380)(\d\d)(\d{3})(\d\d)(\d\d)$/,"$1 $2 $3 $4 $5");
-$("t").textContent=t;if(!t){$("t").hidden=true;$("cp").hidden=true}
+show();
 function copy(){if(!t)return Promise.resolve(false);
   try{if(navigator.clipboard)return navigator.clipboard.writeText(t).then(function(){return true},old)}catch(e){}return Promise.resolve(old())}
 function old(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand("copy")}catch(e){}a.remove();return r}

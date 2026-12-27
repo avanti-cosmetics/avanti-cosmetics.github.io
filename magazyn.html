@@ -445,7 +445,7 @@ const byId={};rows.forEach(r=>byId[r.id]=r);
 const GK={};rows.forEach(r=>{if(!r.v||CFG.mode!=="b2c")return;const k=r.b+"|"+r.n.toLowerCase();(GK[k]=GK[k]||[]).push(r)});
 const vnum=v=>{const m=String(v).replace(",",".").match(/\d+(\.\d+)?/);let x=m?parseFloat(m[0]):0;if(/(^|[\d\s])(l|л)\.?$/i.test(String(v).trim()))x*=1000;return x};
 for(const k in GK){let a=GK[k];if(a.length<2)continue;const sv=new Set();a=a.sort((x,y)=>vnum(x.v)-vnum(y.v)).filter(x=>{const t=x.v.toLowerCase().replace(/\s|\./g,"");if(sv.has(t))return false;sv.add(t);return true});if(a.length<2)continue;const ids=a.map(y=>y.id);GK[k].forEach(x=>{x.gk=k;x.gv=ids})}
-const GSEL={};let FLT={t:null,p:0},BASE=[];
+const GSEL={};if(CFG.mode==="b2c")rows.forEach(r=>{if(r.b==="RR Line"&&r.gv)GSEL[r.gk]=r.gv[0]});let FLT={t:null,p:0},BASE=[];
 const PB=[["Будь-яка ціна",0,1e9],["До 300 ₴",0,300],["300–600 ₴",300,600],["600–1 000 ₴",600,1000],["Від 1 000 ₴",1000,1e9]];
 function applyFlt(){const b=PB[FLT.p]||PB[0];res=BASE.filter(r=>(FLT.t==null||r.t===FLT.t)&&r.p>=b[1]&&r.p<b[2]);sortRes()}
 function fltHtml(){const ts=[...new Set(BASE.map(r=>r.t))].sort((a,b)=>a-b);const cat=view.t==null&&ts.length>1?`<select id="fT" aria-label="Категорія"><option value="">Усі категорії</option>${ts.map(t=>`<option value="${t}"${FLT.t===t?" selected":""}>${esc(D.t[t])}</option>`).join("")}</select>`:"";
@@ -1325,6 +1325,7 @@ if(CFG.orderUrl){const LK="avanti_live_"+CFG.mode,BM=CFG.mode==="b2c"?"b2c":"b2b
     return +Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]};
   const ap=j=>{if(!j||!j.ok)return false;const sg=JSON.stringify(j);if(sg===SIG)return false;SIG=sg;let ch=0;
     rows.forEach(r=>{const s=r.dy;if(!s)return;ch=1;r.dy=null;if(!CFG.b2b){if(r.p0!=null)r.p=r.p0;else if(r.rp&&r.old)r.p=r.old;r.p0=null}r.old=0;r.pm=s[0];r.pf=s[1];r.rp=s[2];r.fx=s[3];if(!CFG.b2b&&r.pm!=null&&r.rp){r.old=r.p;r.p=r.rp}});
+    if(j.f)rows.forEach(r=>{const f=j.f[r.c1];if(f&&r.id<1e6&&r.fid!==f){r.fid=f;if(!r.img)r.img="1C";ch=1}});   // фото, замінене в 1С
     if(CFG.b2b&&j.b){const B={};j.b.split(",").forEach(x=>{const i=x.indexOf(":");B[x.slice(0,i)]=+x.slice(i+1)});
       rows.forEach(r=>{const n=B[r.c1];if(!n||!r.bs)return;if(r.b0==null)r.b0=r.bs;
         if(Math.abs(n-r.bs)<.005)return;ch=1;r.bs=n;const p=r2(n*kOf(r));
@@ -1367,7 +1368,7 @@ if(CFG.orderUrl){const LK="avanti_live_"+CFG.mode,BM=CFG.mode==="b2c"?"b2c":"b2b
     if(!ap(j))return;bar();const a=document.activeElement,typ=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
     if(typ&&a.id!=="q")return;if(isHome()){const y=scrollY;if(!typ){home();scrollTo(0,y)}else rerender()}else rerender()};
   try{ap(JSON.parse(localStorage.getItem(LK)||"null"))}catch(e){}
-  document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG"||!/googleusercontent\.com\/d\//.test(i.src))return;i.src="https://drive.google.com/thumbnail?id="+i.src.split("/d/")[1].split("=")[0]+"&sz=w700"},true);
+  document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG")return;const fm=/drive\.google\.com\/thumbnail\?id=([^&]+)/.exec(i.src);if(fm){const r=rows.find(x=>x.fid===fm[1]&&x.img&&x.img!=="1C");if(r)i.src=CFG.imgBase+r.img+".webp";return}if(!/googleusercontent\.com\/d\//.test(i.src))return;i.src="https://drive.google.com/thumbnail?id="+i.src.split("/d/")[1].split("=")[0]+"&sz=w700"},true);
   setTimeout(get,900);setInterval(()=>{if(!document.hidden)get()},300000)}
 if(isHome())home();strip();
 })();

@@ -13,6 +13,9 @@ fetch(N+"/img/favicon-32.png",{mode:"no-cors",cache:"no-store"}).then(function()
 if(n){var t="#av="+encodeURIComponent(JSON.stringify(a));if(t.length<30000)x=t}
 L.replace(N+L.pathname.replace(/index\.html$/,"").replace(/\.html$/,"")+L.search+x)}).catch(function(){})})()</script>
 <title>AVANTI Cosmetics — каталог і ціни</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="AVANTI Cosmetics"><meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="AVANTI Cosmetics — професійна косметика"><meta property="og:description" content="Косметика для волосся, обличчя та нігтів. Доставка Новою поштою по Україні, оплата при отриманні."><meta property="og:url" content="https://avanti-cosmetics.com.ua/">
+<meta property="og:image" content="https://avanti-cosmetics.com.ua/img/og-avanti.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/favicon-180.png">
 <meta name="description" content="Професійна косметика для волосся, обличчя та нігтів. Доставка по Україні."><link rel="canonical" href="https://avanti-cosmetics.com.ua/">
@@ -764,30 +767,42 @@ function orderText(){const{s}=totals();const tag={b2c:"🛍 РОЗДРІБ",b2b:
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3500)}
 function viaDirect(text){const go=()=>{window.location.href=IG};
   try{navigator.clipboard.writeText(text).then(()=>{toast("Скопійовано — вставте в повідомлення");setTimeout(go,1200)},()=>{prompt("Скопіюйте текст і надішліть нам у Direct:",text);go()})}catch(e){prompt("Скопіюйте текст і надішліть нам у Direct:",text);go()}}
-function send(){readForm();
-  if(CFG.mode==="b2c"&&form.quick!==0){let bad=false;[["name",v=>!!v],["phone",v=>/\d{9,}/.test((v||"").replace(/\D/g,""))]].forEach(([k,fn])=>{const ok=fn(form[k]);const e=$(k);if(e)e.classList.toggle("err",!ok);if(!ok)bad=true});
-    if(bad){toast("Вкажіть ім'я і телефон");return}return submit(orderText())}
+/* номер: український (0XXXXXXXXX, 380XXXXXXXXX) або іноземний, якщо починається з «+» */
+function phOk(v){v=String(v||"").trim();let d=v.replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2),v="+"+d;if(/^(\d)\1+$/.test(d.slice(-9)))return false;
+  if(d.startsWith("380"))return /^380[3-9]\d{8}$/.test(d);if(v[0]==="+")return /^[1-9]\d{9,14}$/.test(d);return /^(80|0)?[3-9]\d{8}$/.test(d)}
+function send(){if(SENDING)return;readForm();
+  if(CFG.mode==="b2c"&&form.quick!==0){let bad=false;[["name",v=>!!v],["phone",v=>phOk(v)]].forEach(([k,fn])=>{const ok=fn(form[k]);const e=$(k);if(e)e.classList.toggle("err",!ok);if(!ok)bad=true});
+    if(bad){toast(form.name&&form.phone?"Перевірте номер телефону, наприклад: 067 123 45 67":"Вкажіть ім'я і телефон");return}return submit(orderText())}
   const nd=!npMan(),cour=CFG.b2b&&form.dlv==="courier";const req=["name","phone","city"].concat(nd?(cour?["street","house"]:["np"]):["obl","np"]).concat(CFG.mode==="shop"&&!$("c1")?["org"]:[]);let bad=false;
   if(nd){const c=$("city");if(!form.cityRef){if(c)c.classList.add("err");toast("Оберіть місто зі списку Нової пошти");return}
     if(!cour&&!form.whOk){const w=$("np");if(w)w.classList.add("err");toast("Оберіть відділення або поштомат зі списку");return}}
-  req.forEach(k=>{const e=$(k);const ok=k==="phone"?/\d{9,}/.test((form[k]||"").replace(/\D/g,"")):!!form[k];if(e)e.classList.toggle("err",!ok);if(!ok)bad=true});
-  if(bad){toast("Заповніть, будь ласка, виділені поля");return}
+  req.forEach(k=>{const e=$(k);const ok=k==="phone"?phOk(form[k]):!!form[k];if(e)e.classList.toggle("err",!ok);if(!ok)bad=true});
+  if(bad){toast(req.every(k=>form[k])?"Перевірте номер телефону, наприклад: 067 123 45 67":"Заповніть, будь ласка, виділені поля");return}
   submit(orderText())}
 function order1c(num,quick){try{const L=(ME&&ME.c1)||[];const c1=CFG.mode==="shop"&&L.length?(L.length>1&&form.c1&&L.includes(form.c1)?form.c1:L[0]):"";
   const it=[];for(const id in cart){const r=byId[id];if(!r)continue;const base=CFG.b2b&&r.bs?Math.round(r.bs*100)/100:r.p;it.push([r.c1||0,cart[id],Math.round(r.p*100)/100,base,(r.b+" "+r.n+(r.v?" ("+r.v+")":"")).slice(0,150)])}
   return{num:num,mode:CFG.mode,c1:c1,cab:ME?ME.name:"",org:form.org||"",who:form.who||"",name:form.name||"",phone:form.phone||"",city:form.city||"",np:CFG.b2b&&form.dlv==="courier"?(form.street||"")+" "+(form.house||""):(form.np||""),pay:form.pay||"",note:form.note||"",quick:quick?1:0,sum:Math.round(totals().s*100)/100,it:it}}catch(e){return null}}
-function submit(text){ABN.done=1;clearTimeout(ABN.t);px("Purchase",{value:totals().s,currency:"UAH",content_ids:cids(),content_type:"product"});
-  const D=new Date(),p=n=>String(n).padStart(2,"0"),num=`${p(D.getDate())}${p(D.getMonth()+1)}-${p(D.getHours())}${p(D.getMinutes())}`;
+let SENDING=0,LASTTRY=null;
+function submit(text){if(SENDING||!totals().n)return;ABN.done=1;clearTimeout(ABN.t);const buy={value:totals().s,currency:"UAH",content_ids:cids(),content_type:"product"};
+  const D=new Date(),p=n=>String(n).padStart(2,"0");let num=`${p(D.getDate())}${p(D.getMonth()+1)}-${p(D.getHours())}${p(D.getMinutes())}`,key=JSON.stringify([cart,form.phone,form.np,form.city]),again=LASTTRY&&LASTTRY.key===key;if(again)num=LASTTRY.num;
   const quick=CFG.mode==="b2c"&&form.quick!==0,b2c=CFG.mode==="b2c",pre=form.pay==="pre";
-  text=`🧾 Замовлення № ${num}\n`+text;
+  const plain=`🧾 Замовлення № ${num}\n`+text;text=(again?"🔁 ПОВТОР: клієнт надіслав ще раз. Перевірте, чи немає вже замовлення з цим номером.\n":"")+plain;
   const reply=quick?`Ваше замовлення № ${num} на сайті AVANTI отримали ✅\nПідкажіть, будь ласка, місто і номер відділення Нової пошти для доставки.`
     :`Ваше замовлення № ${num} з сайту отримали ✅\n`+(b2c?"Відправимо протягом 1–5 робочих днів, точну дату повідомимо.":"")+(pre?"\nРеквізити для оплати надішлемо окремим повідомленням.":"")+"\nНомер ТТН надішлемо в день відправки.";
   const next=quick?"Зателефонуємо або напишемо у Viber у робочий час, щоб уточнити доставку."
     :"Протягом робочого дня надішлемо підтвердження у Viber, а в день відправки — номер ТТН.";
   if(!CFG.orderUrl){viaDirect(text);return}
-  fetch(CFG.orderUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({text,reply,phone:form.phone||"",order:order1c(num,quick)})})
-   .then(()=>{cart={};form.man=0;save();bar();$("box").innerHTML=`<div class="done"><b>Дякуємо! 🤍</b>Замовлення <b style="display:inline">№ ${num}</b> прийнято.<br><br>${next}<br><br><button class="add" data-close="1">Готово</button></div>`;rerender()})
-   .catch(()=>viaDirect(text))}
+  const B=document.querySelector("[data-send]"),bt=B?B.textContent:"";SENDING=1;if(B){B.disabled=true;B.textContent="Надсилаємо…"}
+  const ord=order1c(num,quick);if(ord&&again)ord.note=("ПОВТОР, перевірте дубль. "+(ord.note||"")).trim();
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
+  fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({text,reply,phone:form.phone||"",order:ord}),signal:ac.signal})
+   .then(async r=>{const x=(await r.text()).trim();if(!r.ok||!x||x==="bad"||x[0]==="<"||/"ok"\s*:\s*(0|false)/.test(x))throw new Error("no")})
+   .then(()=>{px("Purchase",buy);LASTTRY=null;cart={};form.man=0;save();bar();$("box").innerHTML=`<div class="done"><b>Дякуємо! 🤍</b>Замовлення <b style="display:inline">№ ${num}</b> прийнято.<br><br>${next}<br><br><button class="add" data-close="1">Готово</button></div>`;rerender()},
+     ()=>{LASTTRY={key,num};ORDTXT=plain;if(B){B.disabled=false;B.textContent=bt}const o=$("ordbad");if(o)o.remove();
+       const h=`<div id="ordbad" role="alert"><b>Не вдалося підтвердити замовлення</b>Можливо, зник інтернет. Кошик збережено. Надішліть ще раз або напишіть нам.<button class="send" data-send="1">Надіслати ще раз</button><button class="lnkb" data-orddir="1">Написати в Instagram Direct</button>${SELPH()}</div>`;
+       const B2=document.querySelector("[data-send]");if(B2){B2.insertAdjacentHTML("beforebegin",h);B2.style.display="none";$("ordbad").scrollIntoView({block:"center"})}else toast("Не вдалося підтвердити замовлення. Кошик збережено, спробуйте ще раз")})
+   .finally(()=>{clearTimeout(tm);SENDING=0})}
+let ORDTXT="";function SELPH(){const t=(CFG.seller||{}).phone||"";return t?`<a href="tel:${t.replace(/[^+\d]/g,"")}">Зателефонувати: ${esc(t)}</a>`:""}
 let depth=0;
 function go(v,push=true){FLT={t:null,p:0};view=Object.assign({t:null,b:null,q:"",n:null,s:0,a:0},v);if(push){history.pushState(view,"");depth++}isHome()?home():list();strip();window.scrollTo(0,0)}
 function goHome(){$("q").value="";if(depth>0){const d=depth;depth=0;history.go(-d)}else go({},false)}
@@ -832,6 +847,7 @@ document.body.addEventListener("click",e=>{const b=e.target.closest("button");if
   else if(d.help)viaDirect(CFG.b2b?"Доброго дня! Цікавлять умови співпраці.":"Доброго дня! Допоможіть, будь ласка, підібрати догляд.");
   else if(d.close){readForm();$("sheet").style.display="none"}
   else if(d.send)send();
+  else if(d.orddir)viaDirect(ORDTXT);
   else if(b.id==="more")more();
   else if(b.id==="go"){readForm();sheet();px("InitiateCheckout",{value:totals().s,currency:"UAH",content_ids:cids(),content_type:"product"})}
 });
@@ -1166,6 +1182,9 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
   #pd .pbox h3{font-size:24px}
   .top,.count,.tools{max-width:none}
 }
+
+#ordbad{border:2px solid #d33;border-radius:10px;padding:14px;margin:14px 0;font-size:14px;line-height:1.45;background:#fff}#ordbad b{display:block;font-size:16px;margin-bottom:4px}#ordbad .send{margin:12px 0 4px}#ordbad a,#ordbad .lnkb{display:block;padding:10px 0;color:#00759b;text-align:center;width:100%}
+.send:disabled{opacity:.6}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kD"><stop offset="0" stop-color="#4a5157"/><stop offset=".28" stop-color="#1b1f22"/><stop offset=".8" stop-color="#262b2f"/><stop offset="1" stop-color="#0d0f10"/></linearGradient>
 <linearGradient id="kW"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f5f6"/><stop offset="1" stop-color="#ccd4d8"/></linearGradient>

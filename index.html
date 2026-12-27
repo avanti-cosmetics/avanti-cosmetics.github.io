@@ -455,7 +455,8 @@ function volHtml(r){if(!r.gv)return r.v?`<span class="vol">${esc(r.v)}</span>`:"
 const RANK=CFG.rank||{};const popR=r=>RANK[r.c1]||1e6;
 let SORT="pop",LV=CFG.mode==="b2c"?"g":"l";try{SORT=localStorage.getItem("av_sort")||SORT;LV=localStorage.getItem("av_lv_"+CFG.mode)||LV}catch(e){}
 const SORTS=[["pop","Популярні"],["new","Новинки"],["lo","Спершу дешевші"],["hi","Спершу дорожчі"]];
-function sortRes(){const by={pop:(a,b)=>((a.img?0:1)-(b.img?0:1))||(popR(a)-popR(b)),new:(a,b)=>b.c1-a.c1,lo:(a,b)=>a.p-b.p,hi:(a,b)=>b.p-a.p}[SORT]||null;if(by)res.sort(by)}
+const tstR=r=>CFG.mode==="b2c"&&/тестер|пробник/i.test(r.n)?1:0;   // роздріб: тестери в кінці списку
+function sortRes(){const by={pop:(a,b)=>(tstR(a)-tstR(b))||((a.img?0:1)-(b.img?0:1))||(popR(a)-popR(b)),new:(a,b)=>b.c1-a.c1,lo:(a,b)=>a.p-b.p,hi:(a,b)=>b.p-a.p}[SORT]||null;if(by)res.sort(by)}
 const ICG='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>';
 const ICL='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="3"/><rect x="3" y="10.5" width="18" height="3"/><rect x="3" y="17" width="18" height="3"/></svg>';
 function hbHtml(r){const a=[];if(r.hit)a.push('<span class="hb">ХІТ</span>');if(r.pm!=null||r.old)a.push('<span class="hb pm">АКЦІЯ</span>');return a.length?'<div class="hbs">'+a.join("")+'</div>':""}

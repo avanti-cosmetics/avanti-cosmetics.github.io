@@ -5,6 +5,13 @@
 <meta name="facebook-domain-verification" content="hnnm9soo4ax26ppbsz3d3igi28mgyh" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<script>/* Одна головна адреса: стара, www і пробна ведуть на avanti-cosmetics.com.ua; кошик, дані форми й код клієнта переходять разом (після «#», на сервер не йдуть) */
+(function(){var N="https://avanti-cosmetics.com.ua",L=location,h=L.hostname,m;
+if(m=/^#av=(.+)$/.exec(L.hash)){try{var o=JSON.parse(decodeURIComponent(m[1]));for(var k in o)if(/^avanti_(cart_|form_|code$)/.test(k)&&!localStorage.getItem(k))localStorage.setItem(k,o[k])}catch(e){}history.replaceState(null,"",L.pathname+L.search)}
+if(["avanti-cosmetics.github.io","www.avanti-cosmetics.com.ua","avanti-cosmetics.pages.dev"].indexOf(h)<0)return;
+fetch(N+"/img/favicon-32.png",{mode:"no-cors",cache:"no-store"}).then(function(){var a={},n=0,x=L.hash;try{if(!localStorage.getItem("av_moved")){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^avanti_(cart_|form_|code$)/.test(k)){a[k]=localStorage.getItem(k);n++}}localStorage.setItem("av_moved","1")}}catch(e){}
+if(n){var t="#av="+encodeURIComponent(JSON.stringify(a));if(t.length<30000)x=t}
+L.replace(N+L.pathname.replace(/index\.html$/,"").replace(/\.html$/,"")+L.search+x)}).catch(function(){})})()</script>
 <title>AVANTI Cosmetics — для магазинів</title>
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/favicon-180.png">
@@ -899,9 +906,9 @@ function addrHtml(){const cour=CFG.b2b&&form.dlv==="courier";const v=k=>esc(form
   if(cour)h+=`<label>Вулиця</label><div class="acw"><input id="street" autocomplete="off" value="${v("street")}" ${form.setRef?"":"disabled"} placeholder="${form.setRef?"Почніть вводити назву вулиці":"Спершу оберіть місто зі списку"}"><div class="ac" id="ac_street"></div></div><label>Будинок, квартира</label><input id="house" value="${v("house")}" placeholder="Наприклад: 12, кв. 5">`;
   else h+=`<label>Відділення або поштомат</label><div class="acw"><input id="np" autocomplete="off" value="${v("np")}" ${form.cityRef?"":"disabled"} placeholder="${form.cityRef?"Номер або вулиця — оберіть зі списку":"Спершу оберіть місто зі списку"}"><div class="ac" id="ac_np"></div></div>`;
   return h}
-function legal(k){const S=CFG.seller||{};const site="avanti-cosmetics.github.io";
+function legal(k){const S=CFG.seller||{};const site="avanti-cosmetics.com.ua";
   const who=`${esc(S.name||"ФОП Бойко")}${S.code?", РНОКПП "+S.code:""}${S.addr?", "+esc(S.addr):""}${S.phone?", тел. "+S.phone:""}`;
-  const ed=`<p style="color:var(--mut);font-size:13px">Редакція від 14.12.2026</p>`;
+  const ed=`<p style="color:var(--mut);font-size:13px">Редакція від 27.12.2026</p>`;
   if(k==="of")return["Публічна оферта",ed+`
 <h4>1. Загальні положення</h4><p>Цей документ — публічна пропозиція ${who} (далі — Продавець) укласти договір купівлі-продажу товарів, представлених на сайті ${site} (далі — Сайт), на умовах, викладених нижче. Договір укладається відповідно до Цивільного кодексу України, законів України «Про електронну комерцію» та «Про захист прав споживачів».</p>
 <h4>2. Укладення договору</h4><p>Надсилаючи замовлення на Сайті або підтверджуючи замовлення в месенджері, покупець погоджується з умовами цієї оферти. Договір вважається укладеним з моменту, коли Продавець підтвердив замовлення.</p>

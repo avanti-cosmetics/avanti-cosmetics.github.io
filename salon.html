@@ -970,7 +970,10 @@ let cdT;function popInit(){const now=new Date();const P=(CFG.pop||[]).find(p=>!p
 $("pop").addEventListener("click",e=>{if(e.target.id==="pop"){$("pop").style.display="none";clearInterval(cdT)}});
 footHtml();popInit();
 history.replaceState(view,"");home();strip();bar();
-(function(){const sp=new URLSearchParams(location.search),p=sp.get("q");if(p){$("q").value=p;go({q:p})}const pc=+sp.get("p");if(pc){const r=rows.find(x=>x.c1===pc);if(r)openPd(r.id)}})();
+(function(){const sp=new URLSearchParams(location.search),p=sp.get("q");if(p){$("q").value=p;go({q:p})}const pc=+sp.get("p");if(pc){const r=rows.find(x=>x.c1===pc);if(r)openPd(r.id)}
+  const ac=+sp.get("add"),pg=sp.get("page");if(ac||pg){const u=new URL(location.href);u.searchParams.delete("add");u.searchParams.delete("page");history.replaceState(history.state,"",u)}
+  if(ac&&CFG.mode==="b2c"){const r=rows.find(x=>x.c1===ac);if(r){if(!cart[r.id]){cart[r.id]=1;save();px("AddToCart",{content_ids:[String(ac)],content_type:"product",value:r.p,currency:"UAH"})}applyHed();bar();sheet()}}
+  else if(["dlv","ret","cnt","of","pr"].includes(pg))page(pg)})();
 setTimeout(revLoad,2500);
 if(CFG.mode==="shop"){(async()=>{let c=new URLSearchParams(location.search).get("k");try{c=c||localStorage.getItem("avanti_code")}catch(e){}if(c&&await cabOpen(c)){if(isHome())home();else list();bar()}})()}
 </script>

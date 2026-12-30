@@ -711,7 +711,7 @@ async function cabOpen(code){code=(code||"").trim().toUpperCase().replace(/\s+/g
     if(!form.org&&ME.name)form.org=ME.name;reprice();return true}catch(e){return false}}
 function cabBox(){if(CFG.mode!=="shop")return"";
   if(ME){const ex=Object.entries(ME.br||{}).map(([b,d])=>`${esc(b)} −${d}%`).concat(Object.keys(ME.fix||{}).map(b=>`${esc(b)} — ваші ціни${(ME.fixMin||{})[b]?` від ${ME.fixMin[b]} шт. позиції`:""}`)).join(", ");
-    return `<div class="info-box" style="border-color:var(--blue);background:var(--soft)"><b>Вітаємо, ${esc(ME.name)}!</b><br>Ваші умови${ME.month?" у "+esc(ME.month):""}: <b>${esc(ME.lvl)}</b><br>Догляд і обличчя −${fp(ME.other)}% · гель-лаки −${fp(ME.gel)}% · Deeply −${fp(ME.deeply)}%${ex?" · "+ex:""}<br><span style="font-size:12px;color:var(--mut)">Усі ціни на сторінці вже з вашими знижками. Hedonic — за кількістю в замовленні.</span><br><button onclick="cabOut()" style="margin-top:6px;background:none;border:0;color:var(--blue);text-decoration:underline;padding:0;font-size:13px">Вийти з кабінету</button></div><div style="height:10px"></div>`}
+    return `<div class="info-box" style="border-color:var(--blue);background:var(--soft)"><b>Вітаємо, ${esc(ME.name)}!</b><br>Ваші умови${ME.month?" у "+esc(ME.month):""}: <b>${esc(ME.lvl)}</b><br>Догляд і обличчя −${fp(ME.other)}% · гель-лаки −${fp(ME.gel)}% · Deeply −${fp(ME.deeply)}%${ex?" · "+ex:""}<br><span style="font-size:12px;color:var(--mut)">Усі ціни на сторінці вже з вашими знижками. Hedonic — за кількістю в замовленні.</span><br><button onclick="accOut()" style="margin-top:6px;background:none;border:0;color:var(--blue);text-decoration:underline;padding:0;font-size:13px">Вийти з кабінету</button></div><div style="height:10px"></div>`}
   return `<div class="info-box"><b>Учасник Клубу AVANTI?</b> Увійдіть за особистим кодом — побачите свої ціни.<div style="display:flex;gap:6px;margin-top:8px"><input id="cabcode" placeholder="Ваш код, напр. AV-7K3Q9P" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;text-transform:uppercase"><button onclick="cabTry()" style="padding:10px 14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700">Увійти</button></div><div id="caberr" style="display:none;color:var(--red);font-size:13px;margin-top:6px">Код не знайдено. Перевірте його або напишіть нам у Direct.</div></div><div style="height:10px"></div>`}
 async function cabTry(){const ok=await cabOpen($("cabcode").value);if(ok){save();go({},false);bar()}else{$("caberr").style.display="block"}}
 function cabOut(){ME=null;Object.assign(PCT,{other:9,gel:9,deeply:23,br:{},fix:{},fixMin:{}});try{localStorage.removeItem("avanti_code")}catch(e){};reprice();go({},false);bar()}
@@ -1261,6 +1261,10 @@ nav .pm,.nav .pm,.stk .pm{color:#fff!important}
 #list .add:not(.in):not(.on){background:#fff;color:var(--k);border:1px solid var(--k);border-radius:0;font-weight:500}#list .add:not(.in):not(.on):hover{background:var(--k);color:#fff}
 .vols button,.vol button,.tools select,.flt select,.vw,.sale,details.info-box,.search input{border-radius:0!important}
 .sale{border:1px solid #e4e4e4!important;border-left:1px solid #e4e4e4!important}.sale .pc{color:var(--k)!important}
+.abn{background:var(--t);padding:16px;margin:4px 0 14px}.abn b{display:block;font:600 19px/1.3 var(--m)}.abn small{color:#6b6b6b;font-size:14px}
+.abx{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border:1px solid var(--k);background:#fff;color:var(--k);font:500 15px var(--hf);cursor:pointer}
+.czwho{display:flex;align-items:center;justify-content:space-between;gap:10px}.czwho .czout{border:1px solid #5b6468;color:#fff;text-decoration:none;padding:8px 12px;font:500 13px var(--hf);white-space:nowrap}
+#dr .abm{font-weight:600}
 /* салони й магазини */
 .hero.hcol{border:0!important;border-radius:0;background:var(--hc)!important;position:relative;overflow:hidden}
 .hero.hcol::after{content:"";position:absolute;right:0;top:0;bottom:0;width:48%;background:var(--hi) center 72%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.hero.hcol .in{position:relative;z-index:1}.hero.hcol p{color:#444}.hero.hcol .k{color:#6b6b6b}.hero.hcol .btn{border-radius:0;background:var(--k);color:#fff;border:1px solid var(--k)}.hero.hcol .btn.gh{background:none;color:var(--k)}
@@ -1331,7 +1335,7 @@ function coop(){const w=COOP.w,v=k=>esc(COOP[k]||"");
   <label for="cpn">Ім'я</label><input id="cpn" autocomplete="name" value="${v("cpn")}"><label for="cpp">Телефон</label><input id="cpp" type="tel" autocomplete="tel" placeholder="0XX XXX XX XX" value="${v("cpp")}">
   <label for="cpo">${w==="shop"?"Магазин і місто":w==="salon"?"Салон і місто":"Місто"}</label><input id="cpo" value="${v("cpo")}">
   <div id="cpe" class="cpe"></div><button class="send" data-cgo="1">Відкрити ціни</button>`}
-  <h4>Уже маєте код кабінету?</h4><div class="ccd"><input id="cpc" placeholder="Напр. AV-7K3Q9P" autocapitalize="characters" aria-label="Код кабінету"><button data-ccode="1">Увійти</button></div>${callBar()}</div>`;$("sheet").style.display="flex"}
+  <h4>Уже маєте код кабінету?</h4><div class="ccd"><input id="cpc" placeholder="Напр. AV-7K3Q9P" autocapitalize="characters" aria-label="Код кабінету"><button data-ccode="1">Увійти</button></div><div id="cpce" class="cpe" role="alert"></div>${callBar()}</div>`;$("sheet").style.display="flex"}
 const coopTo=()=>{location.href=COOP.w==="shop"?"/magazyn":"/salon"};
 async function coopGo(b){coopKeep();const e=$("cpe"),d=(COOP.cpp||"").replace(/\D/g,"");
   if(!COOP.cpn||!/^(38)?0\d{9}$/.test(d)||!COOP.cpo){e.textContent=!COOP.cpn?"Вкажіть ім'я":!COOP.cpo&&/^(38)?0\d{9}$/.test(d)?"Заповніть останнє поле":"Перевірте номер телефону";return}
@@ -1340,7 +1344,7 @@ async function coopGo(b){coopKeep();const e=$("cpe"),d=(COOP.cpp||"").replace(/\
   catch(x){b.disabled=false;b.textContent="Надіслати ще раз";e.innerHTML=`Не вдалося надіслати. Спробуйте ще раз або подзвоніть: <a href="${TELH}">${TEL}</a>`}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-coop],[data-cw],[data-cgo],[data-cto],[data-ccode]");if(!b)return;e.stopPropagation();const d=b.dataset;
   if(d.coop){menu(0);COOP.ok=0;coop()}else if(d.cw){coopKeep();COOP.w=d.cw;coop()}else if(d.cgo)coopGo(b);else if(d.cto)coopTo();
-  else{const c=($("cpc").value||"").trim().toUpperCase();if(!/^AV-[A-Z0-9]{6}$/.test(c)){toast("Перевірте код: AV- і 6 знаків");return}try{localStorage.setItem("avanti_code",c)}catch(x){}location.href="/magazyn"}},true);
+  else codeGo(b)},true);
 if(B2C){const _m2=menu;menu=function(o){_m2(o);if(!o)return;const a=document.querySelector('#dr .ml[data-page="dlv"]');if(a)a.insertAdjacentHTML("beforebegin",`<button class="ml" data-coop="1">${sv("bag")}Співпраця: салонам і магазинам</button>`)};
   const _f2=footHtml;footHtml=function(){_f2();const a=document.querySelector('#foot button[data-page="ret"]');if(a)a.insertAdjacentHTML("afterend",'<button data-coop="1">Співпраця</button>')};footHtml()}
 /* ---- нова головна для покупців ---- */
@@ -1407,7 +1411,7 @@ const _hi=hitItems;hitItems=function(){return _hi().replace(/data-z="(\d+)"/g,(m
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const cabNm=()=>{if(CFG.mode==="shop")return ME?ME:null;try{const s=JSON.parse(ls("avanti_cab","null"));return ls("avanti_code","")&&s&&s.d||null}catch(e){return null}};
 function accR(){const hd=document.querySelector(".stk .hd"),ct=hd&&hd.querySelector("[data-cartopen]");if(!ct)return;const m=cabNm(),w=ls("av_coop","");let a,b,on=1;
-  if(m&&CFG.mode!=="b2b"){a=esc(m.name.replace(/\s*\(.*$/,""));b=CFG.mode==="shop"?"Ваш кабінет"+(m.lvl?" · "+esc(m.lvl):""):"Перейти до кабінету"}
+  if(m&&CFG.mode!=="b2b"){if(CFG.mode==="shop"){a=esc(m.name.replace(/\s*\(.*$/,""));b=(m.lvl?esc(m.lvl)+" · ":"")+"вийти"}else{a="Мій кабінет";b="Відкрити або вийти"}}
   else if(CFG.mode==="shop"){a="Увійти за кодом";b="Зараз — ціни для магазинів";on=0}
   else if(CFG.mode==="b2b"){a="Салонам і майстрам";b="Ціни для професіоналів"}
   else if(w){a=w==="shop"?"Ціни для магазинів":"Ціни для салонів";b="Перейти"}
@@ -1416,14 +1420,28 @@ function accR(){const hd=document.querySelector(".stk .hd"),ct=hd&&hd.querySelec
   const o=document.querySelector(".stk .acc.d");if(o)o.remove();ct.insertAdjacentHTML("beforebegin",h.replace('class="acc','class="acc d'));
   const q=document.querySelector(".stk .acc.m");if(q)q.remove();if(on||CFG.mode==="shop"){const x=document.querySelector(".stk .bar");if(x)x.insertAdjacentHTML("beforebegin",h.replace('class="acc','class="acc m'))}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-acc]");if(!b)return;e.stopPropagation();
-  if(CFG.mode==="shop"){if(!isHome())go({},false);home();scrollTo(0,0);const c=$("cabcode");if(c&&!ME)c.focus();return}
-  if(CFG.mode==="b2b"){go({},false);scrollTo(0,0);return}
-  if(cabNm()){location.href="/magazyn";return}const w=ls("av_coop","");if(w){location.href=w==="shop"?"/magazyn":"/salon";return}COOP.ok=0;coop()},true);
+  if(!cabNm()&&!ls("av_coop","")&&B2C){COOP.ok=0;coop()}else accBox()},true);
+/* ---- вікно кабінету: відкрити, увійти за кодом, вийти ---- */
+function accBox(){const m=cabNm(),sh=CFG.mode==="shop",w=ls("av_coop","");menu(0);
+  $("box").innerHTML=`<div class="sh-h"><b>${m?"Мій кабінет":"Вхід до кабінету"}</b><button class="x" data-close="1">×</button></div><div class="pg coop">${m?`<div class="abn"><b>${esc(m.name.replace(/\s*\(.*$/,""))}</b>${m.lvl?`<small>Рівень ${esc(m.lvl)}</small>`:""}</div><button class="send" data-ago="cab">${sh?"До мого кабінету":"Відкрити кабінет"}</button><button class="abx" data-ago="out">Вийти з кабінету</button><h4>Увійти з іншим кодом</h4>`:`<p>Введіть особистий код, і відкриються ваші ціни та замовлення.</p>`}
+  <div class="ccd"><input id="cpc" placeholder="Напр. AV-7K3Q9P" autocapitalize="characters" autocomplete="off" aria-label="Код кабінету"><button data-ccode="1">Увійти</button></div><div id="cpce" class="cpe" role="alert"></div>
+  ${!m&&!sh&&w&&B2C?`<button class="abx" data-ago="prof">Відкрити ${w==="shop"?"ціни для магазинів":"ціни для салонів"}</button>`:""}${!m&&(w||!B2C)?`<button class="abx" data-ago="out">${B2C?"На звичайну головну":"На головну, роздрібні ціни"}</button>`:""}</div>`;$("sheet").style.display="flex"}
+function accOut(){try{["avanti_code","avanti_cab","av_coop","avanti_form_shop"].forEach(k=>localStorage.removeItem(k))}catch(e){}location.href="/"}
+window.accOut=accOut;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ago]");if(!b)return;e.stopPropagation();const g=b.dataset.ago;
+  if(g==="out")accOut();else if(g==="box")accBox();else if(g==="prof")location.href=ls("av_coop","")==="shop"?"/magazyn":"/salon";
+  else if(CFG.mode==="shop"){$("sheet").style.display="none";if(!isHome())go({},false);home();scrollTo(0,0)}else location.href="/magazyn"},true);
+async function codeGo(b){const e=$("cpce"),c=($("cpc").value||"").trim().toUpperCase().replace(/\s+/g,""),er=x=>{if(e)e.textContent=x;else toast(x)};
+  if(!/^AV-[A-Z0-9]{6}$/.test(c))return er("Перевірте код: AV- і 6 знаків");er("");b.disabled=true;b.textContent="Перевіряємо…";
+  let j=null;try{j=await aiPost({kab:c,t:""})}catch(x){}
+  if(j&&j.ok&&j.d){const d=Object.assign({},j.d);delete d.h;const o=ls("avanti_code","");try{if(o&&o!==c)localStorage.removeItem("avanti_form_shop");localStorage.setItem("avanti_cab",JSON.stringify({c,t:j.t,d}));localStorage.setItem("avanti_code",c)}catch(x){}location.href="/magazyn";return}
+  b.disabled=false;b.textContent="Увійти";er(j&&j.w?"Забагато спроб. Спробуйте за 10 хвилин.":j&&j.ok!=null?"Такого коду немає. Перевірте, чи правильно введено.":"Немає зв'язку. Спробуйте ще раз.")}
+{const _m9=menu;menu=function(o){_m9(o);if(!o)return;const a=document.querySelector("#dr .dh");if(a)a.insertAdjacentHTML("afterend",`<button class="ml abm" data-ago="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>${cabNm()?"Мій кабінет · вийти":"Увійти до кабінету"}</button>`)}}
 const _barA=bar;bar=function(){_barA();accR()};accR();
 if(CFG.b2b)try{if(!ls("av_coop",""))localStorage.setItem("av_coop",CFG.mode==="shop"?"shop":"salon")}catch(e){}
-const OK_="av_ord_"+CFG.mode,ordL=()=>{try{return JSON.parse(ls(OK_,"[]"))||[]}catch(e){return[]}};
+const OK_=()=>"av_ord_"+CFG.mode+(CFG.mode==="shop"&&ME?"_"+ls("avanti_code",""):""),ordL=()=>{try{return JSON.parse(ls(OK_(),"[]"))||[]}catch(e){return[]}};
 function ordSave(num){const it=rows.filter(r=>cart[r.id]>0).map(r=>[r.c1||0,cart[r.id],r.b+" "+r.n+(r.v?" "+r.v:"")]);if(!it.length)return;
-  const L=ordL().filter(o=>o.n!==num);L.unshift({n:num,d:TODAY,s:Math.round(totals().s),it});localStorage.setItem(OK_,JSON.stringify(L.slice(0,10)))}
+  const L=ordL().filter(o=>o.n!==num);L.unshift({n:num,d:TODAY,s:Math.round(totals().s),it});localStorage.setItem(OK_(),JSON.stringify(L.slice(0,10)))}
 function ordRep(i){const o=ordL()[i];if(!o)return;let miss=0;o.it.forEach(([c,q,n])=>{const r=rows.find(x=>c?x.c1===c:x.b+" "+x.n+(x.v?" "+x.v:"")===n);if(r)cart[r.id]=Math.max(cart[r.id]||0,q);else miss++});
   save();applyHed();rerender();bar();sheet();if(miss)toast("Немає в каталозі: "+miss+" поз. Решту додано за сьогоднішніми цінами");else toast("Додано в кошик за сьогоднішніми цінами")}
 window.ordSave=ordSave;
@@ -1467,7 +1485,7 @@ function cabTop(){const H=ME.h,ym=ymNow(),s=H.m[ym]||0,d=new Date(),mi=d.getMont
       g=`<div class="czgoal"><div class="czgl"><span>${keep?"Зберегти":"Отримати"} <b>${goal[0]}</b> на ${nx}</span><b>${pc}%</b></div><div class="czbar"><i style="width:${pc}%"></i></div><div class="czgr"><span>${fmt(Math.round(s))}</span><span>${fmt(goal[1])}</span></div>
       ${!keep&&c>0?`<div class="czleft ok">✓ ${lvOf(s)[0]} на ${nx} уже ваш</div>`:""}<div class="czleft">Залишилось <b>${fmt(Math.ceil(goal[1]-s))}</b></div>${keep&&up?`<div class="cznx">До рівня ${up[0]} (догляд −${up[2]}%, гель-лаки −${up[3]}%) — ще ${fmt(Math.ceil(up[1]-s))}</div>`:`<div class="cznx">${goal[0]}: догляд −${goal[2]}%, гель-лаки −${goal[3]}%</div>`}</div>`}
     else g=`<div class="czgoal"><div class="czleft ok">✓ EXCLUSIVE на ${nx} уже ваш — це найвищий рівень Клубу</div></div>`}
-  return `<div class="czcs"><div><div class="czwho">${esc(ME.name.replace(/\s*\(.*$/,""))} · <button onclick="cabOut()">вийти</button></div><div class="czhd"><b>Замовлення · ${MN[mi]}</b><span>${left?"ще "+dn(left):"останній день"}</span></div><div class="czs">${fmt(Math.round(s))}</div><div class="czlv"><span class="czpill">${esc(ME.lvl)}</span><small>догляд −${fp(ME.other)}% · гель-лаки −${fp(ME.gel)}% · Deeply −${fp(ME.deeply)}%${ex?"<br>"+ex:""}</small></div></div>${g}<div class="czbt"><button data-scroll="kat">До каталогу</button><button data-mot="open">Мої замовлення</button></div></div>${MOV?moHtml():""}`}
+  return `<div class="czcs"><div><div class="czwho">${esc(ME.name.replace(/\s*\(.*$/,""))} <button class="czout" onclick="accOut()">Вийти з кабінету</button></div><div class="czhd"><b>Замовлення · ${MN[mi]}</b><span>${left?"ще "+dn(left):"останній день"}</span></div><div class="czs">${fmt(Math.round(s))}</div><div class="czlv"><span class="czpill">${esc(ME.lvl)}</span><small>догляд −${fp(ME.other)}% · гель-лаки −${fp(ME.gel)}% · Deeply −${fp(ME.deeply)}%${ex?"<br>"+ex:""}</small></div></div>${g}<div class="czbt"><button data-scroll="kat">До каталогу</button><button data-mot="open">Мої замовлення</button></div></div>${MOV?moHtml():""}`}
 function moHtml(){const H=ME.h,ym=ymNow(),ks=Object.keys(H.m).sort().reverse(),sum=k=>k.reduce((a,x)=>a+H.m[x],0),y=ym.slice(0,4);let t="";
   const row=(a,s,l,at="",c="")=>`<tr ${at} class="${c}"><td>${a}</td><td class="r">${fmt(Math.round(s))}</td><td class="l">${l||""}</td></tr>`;
   if(MOT==="m"){const L=[];let d=new Date();d.setDate(1);for(let i=0;i<12;i++){L.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));d.setMonth(d.getMonth()-1)}const sel=MOS||ym;

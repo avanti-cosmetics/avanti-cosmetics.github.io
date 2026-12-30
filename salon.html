@@ -865,7 +865,7 @@ function heroHtml(pc){const H=CFG.hero||{};const pics=(H.pics||[]).map(b=>rows.f
   const cta=`<div class="cta"><button class="btn" data-scroll="cats">${H.btn||"До каталогу"}</button>${pc?`<button class="btn gh" data-promo="1">Акції місяця</button>`:""}</div>`;
   const txt=`<div class="in"><div class="k">${H.k||"AVANTI Cosmetics"}</div><h1>${H.t||""}</h1><p>${(H.s||"").replace("{n}","Понад 20 брендів")}</p>${cta}</div>`;
   if(H.video)return `<section class="hero v"><video autoplay muted loop playsinline preload="metadata" ${H.poster?`poster="${H.poster}"`:""}><source src="${H.video}" type="video/mp4"></video>${txt}</section>`;
-  return `<section class="hero${CFG.b2b?" hcol":""}"${CFG.b2b?` style="--hi:url(img/${CFG.mode==="shop"?"ban-emmebi":"ban-daeng"}.webp);--hc:${CFG.mode==="shop"?"#E9DCC6":"#E6DCF3"}"`:""}>${txt}</section>`}
+  return `<section class="hero${CFG.b2b?" hcol":""}"${CFG.b2b?` style="--hi:url(img/${CFG.mode==="shop"?"ban-emmebi":"ban-daeng"}.webp);--hc:${CFG.mode==="shop"?"#f3f1ee":"#f3f1ee"}"`:""}>${txt}</section>`}
 function trustHtml(){return `<div class="trust">${(CFG.trust||[]).map(([i,t,s])=>`<div class="tr">${sv(i)}<div>${t}${s?`<small>${s}</small>`:""}</div></div>`).join("")}</div>`}
 function menu(o){if(!o){$("menu").style.display="none";return}const pc=rows.some(r=>r.pm!=null);
   $("dr").innerHTML=`<div class="dh"><button class="logo" data-gohome="1"><svg class="lgsv" role="img" aria-label="AVANTI Cosmetics"><use href="#avlogo"/></svg></button><button class="x" data-menu="0">×</button></div>
@@ -1226,29 +1226,49 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 @media(max-width:979px){.sl.ph.lt .bgi{width:60%;object-position:66% 60%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 15%);mask-image:linear-gradient(90deg,transparent 0,#000 15%)}.sl.ph.lt .tx{flex:0 0 54%}.sl.ph.lt h3{font-size:20px}}
 @media(max-width:385px){.sl.ph.lt .tx{flex:0 0 50%}.sl.ph.lt h3{font-size:19px}.sl.ph.lt p{font-size:13px}.sl.ph .k{letter-spacing:.08em}}
 
-/* ---- 30.12: більше кольору ---- */
-:root{--c1:#E3F4FB;--c2:#F1E9F8;--c3:#FBE7DF;--c4:#F6EDDD;--c5:#E4F2EA;--c6:#FFF0CF}
-.trio button{border:0;padding:16px 12px}.trio button:first-child{background:#FF7A59}.trio button:first-child small{color:#2b0f06}.trio button:last-child{background:#BFE8F8}.trio button:last-child small{color:#12333f}
-.callb{background:#F6EDDD}.callb svg{stroke:#00698f}
-.adv{background:none;padding:6px 0;gap:14px 10px}.adv svg{box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;padding:9px;border-radius:50%;background:var(--c1);stroke:#00658a}
-.adv div:nth-child(2) svg{background:var(--c5);stroke:#1f6b45}.adv div:nth-child(3) svg{background:var(--c3);stroke:#b8432c}.adv div:nth-child(4) svg{background:var(--c2);stroke:#6a4a93}
-.pcat button{border:0!important;background:var(--c1)}
-.pcat button:nth-child(6n+2){background:var(--c4)}.pcat button:nth-child(6n+3){background:var(--c2)}.pcat button:nth-child(6n+4){background:var(--c6)}.pcat button:nth-child(6n+5){background:var(--c5)}.pcat button:nth-child(6n+6){background:var(--c3)}
-.pcat button:hover{box-shadow:0 6px 18px rgba(0,0,0,.09)}
-.bnd{position:relative;margin:28px 0;padding:4px 0 24px;background:var(--b);box-shadow:0 0 0 100vmax var(--b);clip-path:inset(0 -100vmax)}.bnd h2.sh{margin-top:20px}
-.blush{--b:#FDEEE8}.sand{--b:#F6EFE4}.bnd h2.sh button{color:#00658a}.bnd .hit,.bnd .bgr button{border-color:transparent}.bnd .hp{color:#111}
-.need.clr button{border:0;border-radius:20px;padding:10px 16px;font-weight:600;background:var(--c1)}.need.clr button:nth-child(5n+2){background:var(--c3)}.need.clr button:nth-child(5n+3){background:var(--c2)}.need.clr button:nth-child(5n+4){background:var(--c6)}.need.clr button:nth-child(5n+5){background:var(--c5)}
-.about{background:linear-gradient(90deg,#0b0b0b 0,#0b0b0b 45%,rgba(11,11,11,.55)),url(img/ban-deeply-2.webp) right 60%/60% auto no-repeat #0b0b0b}
-@media(max-width:979px){.about{background:#0b0b0b}}
+/* ---- 30.12: мінімалізм — один тон, чорний текст, тонкі лінії ---- */
+@font-face{font-family:"Mont";src:url(img/mont.woff) format("woff");font-weight:500 600;font-display:swap}
+:root{--t:#F8F8F8;--k:#212121;--m:"Mont",var(--hf)}
+body{background:#fff}
+h2.sh,.sl h3,.trio b,.about h3,.about h2,.about b,.hero h1,.hero h2,.bsd b,.sh-h b{font-family:var(--m);font-weight:600;letter-spacing:-.01em;color:inherit}
+h2.sh{font-size:21px;margin:44px 0 16px;color:var(--k)}h2.sh button{color:var(--k);font:500 13px var(--hf);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+/* три великі клавіші */
+.trio{gap:8px;margin-top:12px}.trio button,.trio .mid{background:#fff;color:var(--k);border:1px solid var(--k);border-radius:0;padding:26px 4px;text-align:center;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.trio b,.trio .mid b{font-size:17px;font-weight:500;color:inherit}.trio button:hover{background:var(--k);color:#fff}
+.callb{background:none;border-radius:0;padding:16px 2px;margin-top:4px;border-bottom:1px solid #ececec}.callb svg{stroke:var(--k)}.callb b{font-weight:500}.callb i{color:var(--k);font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.adv{background:none;border:0;padding:20px 0 0;gap:20px 12px}.adv svg{width:26px;height:26px;flex:0 0 26px;padding:0;background:none;stroke:var(--k);stroke-width:1.2}.adv b{font-weight:600}
+/* категорії й товари на одному тоні */
+.pcat button{border:0!important;border-radius:0;background:var(--t);font-weight:500;color:var(--k)}.pcat span{height:86px;width:100%!important}.pcat img{width:auto;height:84px;max-width:80%}.pcat button:hover{background:#f1f1f1}
+.hit,#list.grid .item{border:0;border-radius:0;padding:0;background:none}.hit .ph,#list.grid .ph{background:var(--t);border:0;border-radius:0;padding:12px;box-sizing:border-box}.hit .ph{height:178px}.hit{flex-basis:164px}.hit .ph img,#list.grid .ph img{mix-blend-mode:multiply}
+#list.grid{gap:28px 10px}#list.grid .ph{height:200px}#list.grid .hbs,.hit .hbs{top:8px;left:8px}
+.hit .br{color:#767676;margin-top:8px;font-weight:500}.hit .nm{color:var(--k)}.hit .hp{color:var(--k);font-weight:600}.hit .hp s{color:#8a8a8a;font-weight:400}
+.hb,.hb.pm{background:var(--k);color:#fff}
+.hit .add{background:#fff;color:var(--k);border:1px solid var(--k);border-radius:0;font-weight:500}.hit .add:hover{background:var(--k);color:#fff}
+.bnd{margin:0;padding:0}
+.bgr button,.bnd .bgr button{border:0;border-radius:0;background:var(--t)}.bgr img{mix-blend-mode:multiply}
+.need.clr button{border:1px solid #dcdcdc;border-radius:0;background:#fff;padding:11px 16px;font-weight:500;color:var(--k)}.need.clr button:hover{border-color:var(--k)}
+.about{background:var(--t)!important;color:var(--k);border-radius:0;margin-top:44px}.about p{color:#5c5c5c}.about button{border-radius:0;background:var(--k);color:#fff;border:1px solid var(--k);font-weight:500}.about button+button{background:none;color:var(--k);border-color:var(--k)}
 footer{box-shadow:0 110px 0 #000}
-@media(min-width:980px){.trio button{padding:24px 26px}.bsd button[data-sale]{background:#E4F2EA!important;color:#111!important}.bsd button[data-sale] small:first-child{color:#1f6b45!important}}
-
-/* салони й магазини: колір */
-.hero.hcol{border:0!important;border-radius:6px;background:var(--hc)!important;position:relative;overflow:hidden}
-.hero.hcol::after{content:"";position:absolute;right:0;top:0;bottom:0;width:48%;background:var(--hi) center 72%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.hero.hcol .in{position:relative;z-index:1}.hero.hcol p{color:#333}.hero.hcol .k{color:#00658a}.hero.hcol .btn.gh{background:#fff}
-.trust{border:0!important;gap:8px;margin-top:10px}.trust .tr{border:0!important;border-radius:6px;background:var(--c1)}.trust .tr:nth-child(2){background:var(--c4)}.trust .tr:nth-child(3){background:var(--c5)}.trust .tr:nth-child(4){background:var(--c3)}.trust .tr svg{stroke:#00658a}
-.tiles .tile[data-t]{border:0;border-radius:6px;background:var(--c1)}.tiles .tile[data-t]:nth-child(6n+2){background:var(--c4)}.tiles .tile[data-t]:nth-child(6n+3){background:var(--c2)}.tiles .tile[data-t]:nth-child(6n+4){background:var(--c6)}.tiles .tile[data-t]:nth-child(6n+5){background:var(--c5)}.tiles .tile[data-t]:nth-child(6n+6){background:var(--c3)}
+.bn,.bnw .bn,.sl{border-radius:0}.sl .cb,.sl.lt .cb{border-radius:0;font-weight:500}.sl .k,.sl.lt .k{color:#6b6b6b;font-weight:500}.sl.dk .k{color:#d0d0d0}.sl.dk .cb{background:#fff;color:#111}
+.dots i.on{background:#00a8e1}
+.mchips button,.mchips button.pm{background:none;color:#fff;border:1px solid #4a4a4a;border-radius:0;font-weight:400}
+.bsd button{background:var(--t)!important;color:var(--k)!important;border-radius:0}.bsd small,.bsd button small:first-child{color:#6b6b6b!important;font-weight:500}
+nav .pm,.nav .pm,.stk .pm{color:#fff!important}
+.hbs .hb.pm,#list .hb.pm{background:#fff!important;color:#B3261E!important;box-shadow:inset 0 0 0 1px #B3261E}
+.about .r button,.about div button,.about a,.about button{background:var(--k)!important;color:#fff!important;border:1px solid var(--k)!important;border-radius:0!important;font-weight:500!important}.about button+button,.about a+a,.about button+a{background:none!important;color:var(--k)!important}
+.bn,.bn .bns,.bnw{border-radius:0!important}.hits{margin-left:0!important;margin-right:0!important;padding-left:0;padding-right:0}.trio b{white-space:nowrap}
+#list .item .br,#list .br{color:#767676;font-weight:500}
+#list .add:not(.in):not(.on){background:#fff;color:var(--k);border:1px solid var(--k);border-radius:0;font-weight:500}#list .add:not(.in):not(.on):hover{background:var(--k);color:#fff}
+.vols button,.vol button,.tools select,.flt select,.vw,.sale,details.info-box,.search input{border-radius:0!important}
+.sale{border:1px solid #e4e4e4!important;border-left:1px solid #e4e4e4!important}.sale .pc{color:var(--k)!important}
+/* салони й магазини */
+.hero.hcol{border:0!important;border-radius:0;background:var(--hc)!important;position:relative;overflow:hidden}
+.hero.hcol::after{content:"";position:absolute;right:0;top:0;bottom:0;width:48%;background:var(--hi) center 72%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.hero.hcol .in{position:relative;z-index:1}.hero.hcol p{color:#444}.hero.hcol .k{color:#6b6b6b}.hero.hcol .btn{border-radius:0;background:var(--k);color:#fff;border:1px solid var(--k)}.hero.hcol .btn.gh{background:none;color:var(--k)}
+.trust{border:0!important;gap:8px;margin-top:12px}.trust .tr{border:0!important;border-radius:0;background:none}.trust .tr svg{stroke:var(--k);stroke-width:1.2}
+.tiles .tile[data-t]{border:0;border-radius:0;background:var(--t);font-weight:500}.tiles svg.kt{filter:saturate(.35)}
 @media(max-width:979px){.hero.hcol{padding-bottom:215px!important}.hero.hcol::after{left:0;width:100%;top:auto;height:240px;background-position:center 85%;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}}
+@media(max-width:385px){.trio b,.trio .mid b{font-size:15px}}
+@media(min-width:980px){h2.sh{font-size:26px;margin:64px 0 22px}.trio{gap:16px;margin-top:18px}.trio button,.trio .mid{padding:34px 20px}.trio b,.trio .mid b{font-size:30px}.hit .ph{height:230px}.pcat span{height:104px}.pcat img{height:100px}.adv{padding-top:28px}.about{margin-top:64px}#list.grid .ph{height:240px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kD"><stop offset="0" stop-color="#4a5157"/><stop offset=".28" stop-color="#1b1f22"/><stop offset=".8" stop-color="#262b2f"/><stop offset="1" stop-color="#0d0f10"/></linearGradient>
 <linearGradient id="kW"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f5f6"/><stop offset="1" stop-color="#ccd4d8"/></linearGradient>
@@ -1271,16 +1291,16 @@ const promoN=rows.filter(r=>r.pm!=null).length, saleN=rows.filter(r=>r.sl).lengt
 /* ---- банери (лише справжні акції з датами з налаштувань сайту) ---- */
 const SL=B2C?[
  {c:"dk",k:"Подарунок",t:"Крем для рук Deeply у подарунок",s:"До кожного замовлення від 2 500 ₴",b:"Обрати Deeply",d:'data-b="Deeply"',bg:"ban-deeply-1",p:[/^Deeply Softening Hand Cream/],until:"2027-02-28"},
- {c:"lt",bc:"#e6dcf3",bg:"ban-daeng",k:"Корейський догляд",t:"Daeng Gi Meo Ri",s:"Шампуні й кондиціонери Vitalizing — у наявності",b:"Дивитися",d:'data-b="Daeng Gi Meo Ri"',p:[]},
- {c:"lt",bc:"#f3e0d7",bg:"ban-pnb",k:"Акція PNB · до 31.12",t:"−25% на прозорі бази й топи",s:"8 і 30 мл",b:"До акцій",d:'data-promo="1"',p:[],from:"2026-12-21",until:"2026-12-31"},
- {c:"lt",bc:"#e9dcc6",bg:"ban-emmebi",k:"Акція Emmebi · до 31.12",t:"−20% на весь догляд",s:"Від 2 одиниць",b:"Обрати Emmebi",d:'data-b="Emmebi Italia"',p:[],until:"2026-12-31"},
- {c:"lt",bc:"#dbe6eb",bg:"ban-apriori",k:"До 31.12",t:"Щітка Apriori у подарунок",s:"До замовлення від 1 500 ₴",b:"До каталогу",d:'data-scroll="cats"',p:[],until:"2026-12-31"},
+ {c:"lt",bc:"#f3f1ee",bg:"ban-daeng",k:"Корейський догляд",t:"Daeng Gi Meo Ri",s:"Шампуні й кондиціонери Vitalizing — у наявності",b:"Дивитися",d:'data-b="Daeng Gi Meo Ri"',p:[]},
+ {c:"lt",bc:"#f3f1ee",bg:"ban-pnb",k:"Акція PNB · до 31.12",t:"−25% на прозорі бази й топи",s:"8 і 30 мл",b:"До акцій",d:'data-promo="1"',p:[],from:"2026-12-21",until:"2026-12-31"},
+ {c:"lt",bc:"#f3f1ee",bg:"ban-emmebi",k:"Акція Emmebi · до 31.12",t:"−20% на весь догляд",s:"Від 2 одиниць",b:"Обрати Emmebi",d:'data-b="Emmebi Italia"',p:[],until:"2026-12-31"},
+ {c:"lt",bc:"#f3f1ee",bg:"ban-apriori",k:"До 31.12",t:"Щітка Apriori у подарунок",s:"До замовлення від 1 500 ₴",b:"До каталогу",d:'data-scroll="cats"',p:[],until:"2026-12-31"},
  {c:"dk",k:"Професійний догляд для дому",t:"Deeply",s:"Шампуні, маски і спрей-термозахист 10 в 1",b:"Обрати Deeply",d:'data-b="Deeply"',bg:"ban-deeply-2",p:[]}
 ].filter(live):[];
 function slides(){return SL.map((s,i)=>`<button class="sl ${s.c}${s.bg?" ph":""}" ${s.d}${s.bc?` style="background:${s.bc}"`:""}>${s.bg?`<img class="bgi" src="${CFG.imgBase}${s.bg}.webp" alt="" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">`:""}<div class="tx"><div class="k">${s.k}</div><h3>${s.t}</h3><p>${s.s}</p><span class="cb">${s.b}</span></div><div class="pi">${s.p.map(pick).filter(Boolean).slice(0,2).map(r=>`<span>${im(r)}</span>`).join("")}</div></button>`).join("")}
 /* ---- категорії з фото ---- */
 const PC=[[0,/^Deeply Шампунь відновлюючий/],[2,/^Deeply Маска зволожуюча/],[1,/^Daeng Gi Meo Ri Vitalizing Treatment/],[3,/^Moroccanoil Treatment/],[4,/^C:EHKO Style лак для волосся Діамант/],[7,/^AG Skin Face Serum 3/],[8,/^Hedonic Hollywood Call Black mascara/],[6,/^Deeply Moisturizing Shower Gel/],[9,/^PNB гель-лак/],[10,/^PNB Base Extra Pro/],[11,/^Siller/],[12],[5],[13],[14],[16]];
-function pcat(){return `<div class="pcat">`+PC.filter(([t])=>tCount[t]).map(([t,re])=>{return `<button data-xt="${t}"><span><svg class="kt"><use href="#kt${t}"/></svg></span>${D.t[t]}</button>`}).join("")+`</div>`}
+function pcat(){return `<div class="pcat">`+PC.filter(([t])=>tCount[t]).map(([t,re])=>{return `<button data-xt="${t}"><span>${(x=>x?im(x):`<svg class="kt"><use href="#kt${t}"/></svg>`)(re&&pick(re)||rows.find(x=>x.t===t&&x.img))}</span>${D.t[t]}</button>`}).join("")+`</div>`}
 /* ---- бренди ---- */
 const CTRY={"Deeply":"Україна","Daeng Gi Meo Ri":"Південна Корея","RR Line":"Італія","Moroccanoil":"Ізраїль","C:EHKO":"Німеччина","Echosline":"Італія","Emmebi Italia":"Італія","Bbcos":"Італія","Palco":"Італія · розпродаж","Mielle":"США · розпродаж","GK Hair":"США","Mais":"Іспанія","Meloni":"Україна","Lumene":"Фінляндія","Bourjois":"Франція","Max Factor":"США","AG Skin":"Іспанія · Україна","Dermaskill":"США","Robeauty":"Україна","Hedonic":"Україна","Apriori":"Велика Британія","Siller":"Україна","PNB":"США","Adore":"Україна"};
 const LOGO={};Object.entries({"Adore":"adore","AG Skin":"agskin","Anagana":"anagana","Apriori":"apriori","Bbcos":"bbcos","Bourjois":"bourjois","C:EHKO":"cehko","Daeng Gi Meo Ri":"daeng","Deeply":"deeply","Dermaskill":"dermaskill","Lumene":"lumene","Max Factor":"maxfactor","PNB":"pnb","Robeauty":"robeauty","Siller":"siller","Echosline":"echosline","Emmebi Italia":"emmebi","GK Hair":"gkhair","Mais":"mais","RR Line":"rrline","Moroccanoil":"moroccanoil","Palco":"palco","Mielle":"mielle","Meloni":"meloni","Hedonic":"hedonic"}).forEach(([b,f])=>LOGO[b]="logos/"+f+".png");
@@ -1295,7 +1315,7 @@ const plT=n=>n%10===1&&n%100!==11?"товар":n%10>=2&&n%10<=4&&(n%100<10||n%10
 const TEL=(CFG.seller||{}).phone||"",TELH="tel:+38"+TEL.replace(/\D/g,""),HRS=((CFG.seller||{}).hours||"").split(". ")[0];
 const PHI='<svg viewBox="0 0 24 24"><path d="M6.6 3.5h3l1.5 4-2 1.6a12 12 0 0 0 5.8 5.8l1.6-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700a2 2 0 0 1 2-2.200z"/></svg>';
 function trio(){const z=promoN?'data-promo="1"':saleN?'data-sale="1"':'data-scroll="cats"';
-  return `<div class="trio"><button ${z}><b>Знижки</b><small>акції брендів і розпродаж</small></button><button class="mid" data-coop="1"><b>Співпраця</b><small>салонам, майстрам і магазинам</small></button><button data-page="dlv"><b>Доставка</b><small>і оплата: строки, умови</small></button></div>`}
+  return `<div class="trio"><button ${z}><b>Знижки</b></button><button class="mid" data-coop="1"><b>Співпраця</b></button><button data-page="dlv"><b>Доставка</b></button></div>`}
 function callBar(){return TEL?`<a class="callb" href="${TELH}">${PHI}<span><b>${TEL}</b><small>${HRS}</small></span><i>Подзвонити</i></a>`:""}
 if(TEL){const hd=document.querySelector(".stk .hd"),mb=hd&&hd.querySelector("[data-menu]"),ct=hd&&hd.querySelector("[data-cartopen]");
   if(mb)mb.insertAdjacentHTML("afterend",`<a class="ib hph" href="${TELH}" aria-label="Подзвонити: ${TEL}">${PHI}</a>`);
@@ -1325,7 +1345,7 @@ if(B2C){const _m2=menu;menu=function(o){_m2(o);if(!o)return;const a=document.que
   const _f2=footHtml;footHtml=function(){_f2();const a=document.querySelector('#foot button[data-page="ret"]');if(a)a.insertAdjacentHTML("afterend",'<button data-coop="1">Співпраця</button>')};footHtml()}
 /* ---- нова головна для покупців ---- */
 if(B2C){const _home=home;home=function(){applyHed();let h="";
-  h+=`<div class="bnw"><div class="bn"><div class="bns" id="bns">${slides()}</div><div class="dots" id="dots">${SL.map((s,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div><div class="bsd">${promoN?`<button data-promo="1" style="background:#FFE3DA"><small style="color:#E5533D;font-weight:700;letter-spacing:.1em">АКЦІЇ МІСЯЦЯ</small><b>${promoN} ${plT(promoN)} зі знижками від брендів</b><small>Дивитися всі ›</small></button>`:""}${saleN?`<button data-sale="1" style="background:#000;color:#fff"><small style="color:#00a8e1;font-weight:700;letter-spacing:.1em">РОЗПРОДАЖ</small><b>Palco і Mielle −30%</b><small>${saleN} позицій, поки є на складі ›</small></button>`:`<button data-help="1" style="background:#E6F6FC"><b>Підберемо догляд</b><small>Напишіть консультанту ›</small></button>`}</div></div>`;
+  h+=`<div class="bnw"><div class="bn"><div class="bns" id="bns">${slides()}</div><div class="dots" id="dots">${SL.map((s,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div><div class="bsd">${promoN?`<button data-promo="1" ><small class="kk">АКЦІЇ МІСЯЦЯ</small><b>${promoN} ${plT(promoN)} зі знижками від брендів</b><small>Дивитися всі ›</small></button>`:""}${saleN?`<button data-sale="1" style="background:#000;color:#fff"><small style="color:#00a8e1;font-weight:700;letter-spacing:.1em">РОЗПРОДАЖ</small><b>Palco і Mielle −30%</b><small>${saleN} позицій, поки є на складі ›</small></button>`:`<button data-help="1" style="background:#E6F6FC"><b>Підберемо догляд</b><small>Напишіть консультанту ›</small></button>`}</div></div>`;
   h+=trio()+callBar()+ordLast();
   h+=`<div class="adv"><div>${ic("truck")}<span>Безкоштовна доставка<small>від 1 500 ₴ по Україні</small></span></div><div>${ic("card")}<span>Оплата при отриманні<small>або на рахунок</small></span></div><div>${ic("ret")}<span>Гарантія якості<small>обмін браку за наш рахунок</small></span></div><div>${ic("chat")}<span>Підберемо догляд<small>напишіть консультанту</small></span></div></div>`;
   h+=`<h2 class="sh" id="cats">Популярні категорії<button data-menu="1">Усі категорії ›</button></h2>${pcat()}`;

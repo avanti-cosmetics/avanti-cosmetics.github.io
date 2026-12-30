@@ -955,7 +955,7 @@ function footHtml(){const S=CFG.seller||{};const lg=[S.name||"ФОП Бойко"
   $("foot").innerHTML=`<div><button class="logo" data-gohome="1"><svg class="lgsv" role="img" aria-label="AVANTI Cosmetics"><use href="#avlogo"/></svg></button><div class="tg">${CFG.footT||""}</div><a class="ig" href="https://www.instagram.com/avanti__cosmetics/" target="_blank" rel="noopener">${sv("ig")}@avanti__cosmetics</a></div>
   <div><h5>Покупцям</h5><button data-page="dlv">Доставка і оплата</button><button data-page="ret">Повернення і обмін</button><button data-scroll="brands">Бренди</button></div>
   <div><h5>Зв'язок</h5>${S.phone?`<a href="tel:${"+38"+S.phone.replace(/\D/g,"")}">${S.phone}</a>`:""}${S.email?`<a href="mailto:${S.email}">${S.email}</a>`:""}<button data-help="1">Написати в Direct</button><button data-page="cnt">Контакти</button>${S.hours?`<div style="font-size:12.5px;color:#93a3a9;margin-top:4px">${S.hours}</div>`:""}</div>
-  <div class="lg"><button data-page="of" style="display:inline;color:#b9c5ca;font-size:12px;padding:0 12px 6px 0">Публічна оферта</button><button data-page="pr" style="display:inline;color:#b9c5ca;font-size:12px;padding:0 0 6px">Політика конфіденційності</button><br>Продавець: ${esc(lg)}<br>${CFG.foot||""} Ціни оновлено: ${CFG.date||""} · © AVANTI Cosmetics ${new Date().getFullYear()}</div>`}
+  <div class="lg"><button data-page="of" style="display:inline;color:#b9c5ca;font-size:12px;padding:0 12px 6px 0">Публічна оферта</button><button data-page="pr" style="display:inline;color:#b9c5ca;font-size:12px;padding:0 0 6px">Політика конфіденційності</button><br>Продавець: ${esc(lg)}<br>${CFG.foot||""} · © AVANTI Cosmetics ${new Date().getFullYear()}</div>`}
 const ANN=(CFG.ann||[]).filter(a=>(!a.until||TODAY<=a.until)&&(!a.from||TODAY>=a.from));let annI=0;
 function annShow(){const e=$("annt");if(!ANN.length){$("ann").style.display="none";return}e.style.opacity=0;setTimeout(()=>{e.innerHTML=ANN[annI%ANN.length].t;e.style.opacity=1;annI++},ANN.length>1?450:0)}
 annShow();if(ANN.length>1)setInterval(annShow,4500);
@@ -1225,6 +1225,23 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 @media(min-width:980px){.sl.ph.lt .bgi{width:66%;object-position:50% 70%}}
 @media(max-width:979px){.sl.ph.lt .bgi{width:60%;object-position:66% 60%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 15%);mask-image:linear-gradient(90deg,transparent 0,#000 15%)}.sl.ph.lt .tx{flex:0 0 54%}.sl.ph.lt h3{font-size:20px}}
 @media(max-width:385px){.sl.ph.lt .tx{flex:0 0 50%}.sl.ph.lt h3{font-size:19px}.sl.ph.lt p{font-size:13px}.sl.ph .k{letter-spacing:.08em}}
+
+/* ---- 30.12: більше кольору ---- */
+:root{--c1:#E3F4FB;--c2:#F1E9F8;--c3:#FBE7DF;--c4:#F6EDDD;--c5:#E4F2EA;--c6:#FFF0CF}
+.trio button{border:0;padding:16px 12px}.trio button:first-child{background:#FF7A59}.trio button:first-child small{color:#2b0f06}.trio button:last-child{background:#BFE8F8}.trio button:last-child small{color:#12333f}
+.callb{background:#F6EDDD}.callb svg{stroke:#00698f}
+.adv{background:none;padding:6px 0;gap:14px 10px}.adv svg{box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;padding:9px;border-radius:50%;background:var(--c1);stroke:#00658a}
+.adv div:nth-child(2) svg{background:var(--c5);stroke:#1f6b45}.adv div:nth-child(3) svg{background:var(--c3);stroke:#b8432c}.adv div:nth-child(4) svg{background:var(--c2);stroke:#6a4a93}
+.pcat button{border:0!important;background:var(--c1)}
+.pcat button:nth-child(6n+2){background:var(--c4)}.pcat button:nth-child(6n+3){background:var(--c2)}.pcat button:nth-child(6n+4){background:var(--c6)}.pcat button:nth-child(6n+5){background:var(--c5)}.pcat button:nth-child(6n+6){background:var(--c3)}
+.pcat button:hover{box-shadow:0 6px 18px rgba(0,0,0,.09)}
+.bnd{position:relative;margin:28px 0;padding:4px 0 24px;background:var(--b);box-shadow:0 0 0 100vmax var(--b);clip-path:inset(0 -100vmax)}.bnd h2.sh{margin-top:20px}
+.blush{--b:#FDEEE8}.sand{--b:#F6EFE4}.bnd h2.sh button{color:#00658a}.bnd .hit,.bnd .bgr button{border-color:transparent}.bnd .hp{color:#111}
+.need.clr button{border:0;border-radius:20px;padding:10px 16px;font-weight:600;background:var(--c1)}.need.clr button:nth-child(5n+2){background:var(--c3)}.need.clr button:nth-child(5n+3){background:var(--c2)}.need.clr button:nth-child(5n+4){background:var(--c6)}.need.clr button:nth-child(5n+5){background:var(--c5)}
+.about{background:linear-gradient(90deg,#0b0b0b 0,#0b0b0b 45%,rgba(11,11,11,.55)),url(img/ban-deeply-2.webp) right 60%/60% auto no-repeat #0b0b0b}
+@media(max-width:979px){.about{background:#0b0b0b}}
+footer{box-shadow:0 110px 0 #000}
+@media(min-width:980px){.trio button{padding:24px 26px}.bsd button[data-sale]{background:#E4F2EA!important;color:#111!important}.bsd button[data-sale] small:first-child{color:#1f6b45!important}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kD"><stop offset="0" stop-color="#4a5157"/><stop offset=".28" stop-color="#1b1f22"/><stop offset=".8" stop-color="#262b2f"/><stop offset="1" stop-color="#0d0f10"/></linearGradient>
 <linearGradient id="kW"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f5f6"/><stop offset="1" stop-color="#ccd4d8"/></linearGradient>
@@ -1306,9 +1323,9 @@ if(B2C){const _home=home;home=function(){applyHed();let h="";
   h+=`<div class="adv"><div>${ic("truck")}<span>Безкоштовна доставка<small>від 1 500 ₴ по Україні</small></span></div><div>${ic("card")}<span>Оплата при отриманні<small>або на рахунок</small></span></div><div>${ic("ret")}<span>Гарантія якості<small>обмін браку за наш рахунок</small></span></div><div>${ic("chat")}<span>Підберемо догляд<small>напишіть консультанту</small></span></div></div>`;
   h+=`<h2 class="sh" id="cats">Популярні категорії<button data-menu="1">Усі категорії ›</button></h2>${pcat()}`;
   if((CFG.hits||[]).length)h+=`<h2 class="sh" id="hitsT">Хіти продажів</h2>${carousel("hits",hitItems())}`;
-  const pi=promoItems();if(pi)h+=`<h2 class="sh">Акції місяця<button data-promo="1">Усі акції ›</button></h2>${carousel("promoC",pi)}`;
-  h+=`<h2 class="sh" id="brands">Бренди</h2>${brandGrid()}`;
-  h+=`<h2 class="sh">Підбір за проблемою</h2><div class="need">`+NEEDS.map((x,i)=>`<button data-n="${i}">${x[0]}</button>`).join("")+`</div>`;
+  const pi=promoItems();if(pi)h+=`<section class="bnd blush"><h2 class="sh">Акції місяця<button data-promo="1">Усі акції ›</button></h2>${carousel("promoC",pi)}</section>`;
+  h+=`<section class="bnd sand"><h2 class="sh" id="brands">Бренди</h2>${brandGrid()}</section>`;
+  h+=`<h2 class="sh">Підбір за проблемою</h2><div class="need clr">`+NEEDS.map((x,i)=>`<button data-n="${i}">${x[0]}</button>`).join("")+`</div>`;
   h+=`<div class="about"><div><h3>AVANTI Cosmetics</h3><p style="margin-top:10px">Магазин професійної косметики для волосся, обличчя і нігтів. Понад 20 брендів з Італії, Іспанії, Франції, Німеччини, Кореї, США, Фінляндії та України від офіційних імпортерів. Власний склад, доставка Новою поштою по всій Україні.</p></div><div class="ab"><button class="f" data-help="1">Підібрати догляд</button><button data-page="dlv">Доставка і оплата</button></div></div>`;
   $("main").innerHTML=h;slideInit()}}
 let ST=null;function slideInit(){const s=$("bns"),d=$("dots");if(!s||!d)return;const n=s.children.length;let i=0;

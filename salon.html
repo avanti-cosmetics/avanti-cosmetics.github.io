@@ -1515,7 +1515,7 @@ if(CFG.orderUrl){const LK="avanti_live_"+CFG.mode,BM=CFG.mode==="b2c"?"b2c":"b2b
   // категорія нової позиції — за словами в назві, за найсхожішими товарами цього бренду (перевірено на каталозі: 95%)
   const KR=[[20,/тестер|пробник/],[13,/набір|набор/],[18,/окисн|оксид|окислюв/],[0,/шампун/],[1,/кондиц|бальзам(?!.*губ)/]],TW=/^(шампун|кондиц|бальза|маска|маски|спрей|сирова|олія|олійка|крем|лосьйо|лак|гель|база|топ|фарба|набір|пінка|мус|віск|туш|помада|тестер|окисни|порошо|філер|флюїд|скраб|тонік|пилка|баф|пензли|рідина|молочк|ампули|патчі|пудра|румяна|олівец)/;
   const wds=x=>x.toLowerCase().replace(/[’'ʼ"«»]/g,"").split(/[^a-zа-яіїєґ]+/).filter(w=>w.length>2).map(w=>w.slice(0,6));
-  const tyG=(b,n)=>{const R=rows.filter(r=>r.b===b&&r.id<1e6),l=n.toLowerCase();if(!R.length)return 14;if(gelB(b)&&/(^|[\s(])(база|топ|base|top)(?=[\s,(]|$)/.test(l)&&!/тестер|набір/.test(l))return 10;for(const[t,x]of KR)if(x.test(l)&&(t===20||R.some(r=>r.t===t)))return t;
+  const tyG=(b,n)=>{const R=rows.filter(r=>r.b===b&&r.id<1e6),l=n.toLowerCase();if(!R.length)return 14;if(!gelB(b)&&/(^|\s)набір(\s|$)/.test(l))return 13;if(gelB(b)&&/(^|[\s(])(база|топ|base|top)(?=[\s,(]|$)/.test(l)&&!/тестер|набір/.test(l))return 10;for(const[t,x]of KR)if(x.test(l)&&(t===20||R.some(r=>r.t===t)))return t;
     const df={},w=[...new Set(wds(n))],S=R.map(r=>{const q=new Set(wds(r.n+" "+(r.v||"")));q.forEach(x=>df[x]=(df[x]||0)+1);return[q,r.t]}),k=x=>Math.log(1+R.length/(df[x]||.5))*(TW.test(x)?3:1),s={};
     S.map(([q,t])=>{let a=0,u=0;w.forEach(x=>{u+=k(x);if(q.has(x))a+=k(x)});q.forEach(x=>{if(!w.includes(x))u+=k(x)});return[a/(u||1),t]}).sort((a,b)=>b[0]-a[0]).slice(0,3).forEach(([a,t])=>s[t]=(s[t]||0)+a);
     return +Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]};

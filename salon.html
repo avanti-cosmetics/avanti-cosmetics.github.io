@@ -865,7 +865,7 @@ function heroHtml(pc){const H=CFG.hero||{};const pics=(H.pics||[]).map(b=>rows.f
   const cta=`<div class="cta"><button class="btn" data-scroll="cats">${H.btn||"До каталогу"}</button>${pc?`<button class="btn gh" data-promo="1">Акції місяця</button>`:""}</div>`;
   const txt=`<div class="in"><div class="k">${H.k||"AVANTI Cosmetics"}</div><h1>${H.t||""}</h1><p>${(H.s||"").replace("{n}","Понад 20 брендів")}</p>${cta}</div>`;
   if(H.video)return `<section class="hero v"><video autoplay muted loop playsinline preload="metadata" ${H.poster?`poster="${H.poster}"`:""}><source src="${H.video}" type="video/mp4"></video>${txt}</section>`;
-  return `<section class="hero">${txt}</section>`}
+  return `<section class="hero${CFG.b2b?" hcol":""}"${CFG.b2b?` style="--hi:url(img/${CFG.mode==="shop"?"ban-emmebi":"ban-daeng"}.webp);--hc:${CFG.mode==="shop"?"#E9DCC6":"#E6DCF3"}"`:""}>${txt}</section>`}
 function trustHtml(){return `<div class="trust">${(CFG.trust||[]).map(([i,t,s])=>`<div class="tr">${sv(i)}<div>${t}${s?`<small>${s}</small>`:""}</div></div>`).join("")}</div>`}
 function menu(o){if(!o){$("menu").style.display="none";return}const pc=rows.some(r=>r.pm!=null);
   $("dr").innerHTML=`<div class="dh"><button class="logo" data-gohome="1"><svg class="lgsv" role="img" aria-label="AVANTI Cosmetics"><use href="#avlogo"/></svg></button><button class="x" data-menu="0">×</button></div>
@@ -1242,6 +1242,13 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 @media(max-width:979px){.about{background:#0b0b0b}}
 footer{box-shadow:0 110px 0 #000}
 @media(min-width:980px){.trio button{padding:24px 26px}.bsd button[data-sale]{background:#E4F2EA!important;color:#111!important}.bsd button[data-sale] small:first-child{color:#1f6b45!important}}
+
+/* салони й магазини: колір */
+.hero.hcol{border:0!important;border-radius:6px;background:var(--hc)!important;position:relative;overflow:hidden}
+.hero.hcol::after{content:"";position:absolute;right:0;top:0;bottom:0;width:48%;background:var(--hi) center 72%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.hero.hcol .in{position:relative;z-index:1}.hero.hcol p{color:#333}.hero.hcol .k{color:#00658a}.hero.hcol .btn.gh{background:#fff}
+.trust{border:0!important;gap:8px;margin-top:10px}.trust .tr{border:0!important;border-radius:6px;background:var(--c1)}.trust .tr:nth-child(2){background:var(--c4)}.trust .tr:nth-child(3){background:var(--c5)}.trust .tr:nth-child(4){background:var(--c3)}.trust .tr svg{stroke:#00658a}
+.tiles .tile[data-t]{border:0;border-radius:6px;background:var(--c1)}.tiles .tile[data-t]:nth-child(6n+2){background:var(--c4)}.tiles .tile[data-t]:nth-child(6n+3){background:var(--c2)}.tiles .tile[data-t]:nth-child(6n+4){background:var(--c6)}.tiles .tile[data-t]:nth-child(6n+5){background:var(--c5)}.tiles .tile[data-t]:nth-child(6n+6){background:var(--c3)}
+@media(max-width:979px){.hero.hcol{padding-bottom:215px!important}.hero.hcol::after{left:0;width:100%;top:auto;height:240px;background-position:center 85%;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kD"><stop offset="0" stop-color="#4a5157"/><stop offset=".28" stop-color="#1b1f22"/><stop offset=".8" stop-color="#262b2f"/><stop offset="1" stop-color="#0d0f10"/></linearGradient>
 <linearGradient id="kW"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f5f6"/><stop offset="1" stop-color="#ccd4d8"/></linearGradient>

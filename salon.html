@@ -1219,6 +1219,12 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 .sl.ph .tx{text-shadow:0 1px 10px rgba(0,0,0,.75)}.sl.ph .cb{text-shadow:none}.sl.ph p{opacity:1}
 .sl.ph .pi{justify-content:flex-end}.sl.ph .pi span{width:78px;height:112px;padding:6px}
 @media(min-width:980px){.sl.ph .bgi{width:62%;object-position:50% 82%}.sl.ph .pi span{width:128px;height:178px}}
+
+.sl.lt{color:#111}.sl.ph.lt .tx{text-shadow:none}.sl.lt .k{color:#00658a}.sl.lt p{color:#222}.sl.lt .cb{background:#000;color:#fff}
+.sl.ph.lt .bgi{width:70%;object-position:62% 60%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+@media(min-width:980px){.sl.ph.lt .bgi{width:66%;object-position:50% 70%}}
+@media(max-width:979px){.sl.ph.lt .bgi{width:60%;object-position:66% 60%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 15%);mask-image:linear-gradient(90deg,transparent 0,#000 15%)}.sl.ph.lt .tx{flex:0 0 54%}.sl.ph.lt h3{font-size:20px}}
+@media(max-width:385px){.sl.ph.lt .tx{flex:0 0 50%}.sl.ph.lt h3{font-size:19px}.sl.ph.lt p{font-size:13px}.sl.ph .k{letter-spacing:.08em}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kD"><stop offset="0" stop-color="#4a5157"/><stop offset=".28" stop-color="#1b1f22"/><stop offset=".8" stop-color="#262b2f"/><stop offset="1" stop-color="#0d0f10"/></linearGradient>
 <linearGradient id="kW"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f5f6"/><stop offset="1" stop-color="#ccd4d8"/></linearGradient>
@@ -1241,13 +1247,13 @@ const promoN=rows.filter(r=>r.pm!=null).length, saleN=rows.filter(r=>r.sl).lengt
 /* ---- банери (лише справжні акції з датами з налаштувань сайту) ---- */
 const SL=B2C?[
  {c:"dk",k:"Подарунок",t:"Крем для рук Deeply у подарунок",s:"До кожного замовлення від 2 500 ₴",b:"Обрати Deeply",d:'data-b="Deeply"',bg:"ban-deeply-1",p:[/^Deeply Softening Hand Cream/],until:"2027-02-28"},
- {c:"bl",k:"Корейський догляд",t:"Daeng Gi Meo Ri",s:"Шампуні й кондиціонери Vitalizing — у наявності",b:"Дивитися",d:'data-b="Daeng Gi Meo Ri"',p:[/^Daeng Gi Meo Ri Vitalizing Shampoo/,/^Daeng Gi Meo Ri Vitalizing Treatment/]},
- {c:"cr",k:"Акція PNB · до 31.12",t:"−25% на прозорі бази й топи",s:"8 і 30 мл",b:"До акцій",d:'data-promo="1"',p:[/^PNB Base Extra Pro/,/^PNB Top Express No Wipe/],from:"2026-12-21",until:"2026-12-31"},
- {c:"sd",k:"Акція Emmebi · до 31.12",t:"−20% на весь догляд",s:"Від 2 одиниць",b:"Обрати Emmebi",d:'data-b="Emmebi Italia"',p:[/^Emmebi Italia Beauty Experience Nutry Care Mask/],until:"2026-12-31"},
- {c:"dk",k:"До 31.12",t:"Щітка Apriori у подарунок",s:"До замовлення від 1 500 ₴",b:"До каталогу",d:'data-scroll="cats"',p:[/^Apriori Classic Black Gold/],until:"2026-12-31"},
+ {c:"lt",bc:"#e6dcf3",bg:"ban-daeng",k:"Корейський догляд",t:"Daeng Gi Meo Ri",s:"Шампуні й кондиціонери Vitalizing — у наявності",b:"Дивитися",d:'data-b="Daeng Gi Meo Ri"',p:[]},
+ {c:"lt",bc:"#f3e0d7",bg:"ban-pnb",k:"Акція PNB · до 31.12",t:"−25% на прозорі бази й топи",s:"8 і 30 мл",b:"До акцій",d:'data-promo="1"',p:[],from:"2026-12-21",until:"2026-12-31"},
+ {c:"lt",bc:"#e9dcc6",bg:"ban-emmebi",k:"Акція Emmebi · до 31.12",t:"−20% на весь догляд",s:"Від 2 одиниць",b:"Обрати Emmebi",d:'data-b="Emmebi Italia"',p:[],until:"2026-12-31"},
+ {c:"lt",bc:"#dbe6eb",bg:"ban-apriori",k:"До 31.12",t:"Щітка Apriori у подарунок",s:"До замовлення від 1 500 ₴",b:"До каталогу",d:'data-scroll="cats"',p:[],until:"2026-12-31"},
  {c:"dk",k:"Професійний догляд для дому",t:"Deeply",s:"Шампуні, маски і спрей-термозахист 10 в 1",b:"Обрати Deeply",d:'data-b="Deeply"',bg:"ban-deeply-2",p:[]}
 ].filter(live):[];
-function slides(){return SL.map((s,i)=>`<button class="sl ${s.c}${s.bg?" ph":""}" ${s.d}>${s.bg?`<img class="bgi" src="${CFG.imgBase}${s.bg}.webp" alt="" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">`:""}<div class="tx"><div class="k">${s.k}</div><h3>${s.t}</h3><p>${s.s}</p><span class="cb">${s.b}</span></div><div class="pi">${s.p.map(pick).filter(Boolean).slice(0,2).map(r=>`<span>${im(r)}</span>`).join("")}</div></button>`).join("")}
+function slides(){return SL.map((s,i)=>`<button class="sl ${s.c}${s.bg?" ph":""}" ${s.d}${s.bc?` style="background:${s.bc}"`:""}>${s.bg?`<img class="bgi" src="${CFG.imgBase}${s.bg}.webp" alt="" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async">`:""}<div class="tx"><div class="k">${s.k}</div><h3>${s.t}</h3><p>${s.s}</p><span class="cb">${s.b}</span></div><div class="pi">${s.p.map(pick).filter(Boolean).slice(0,2).map(r=>`<span>${im(r)}</span>`).join("")}</div></button>`).join("")}
 /* ---- категорії з фото ---- */
 const PC=[[0,/^Deeply Шампунь відновлюючий/],[2,/^Deeply Маска зволожуюча/],[1,/^Daeng Gi Meo Ri Vitalizing Treatment/],[3,/^Moroccanoil Treatment/],[4,/^C:EHKO Style лак для волосся Діамант/],[7,/^AG Skin Face Serum 3/],[8,/^Hedonic Hollywood Call Black mascara/],[6,/^Deeply Moisturizing Shower Gel/],[9,/^PNB гель-лак/],[10,/^PNB Base Extra Pro/],[11,/^Siller/],[12],[5],[13],[14],[16]];
 function pcat(){return `<div class="pcat">`+PC.filter(([t])=>tCount[t]).map(([t,re])=>{return `<button data-xt="${t}"><span><svg class="kt"><use href="#kt${t}"/></svg></span>${D.t[t]}</button>`}).join("")+`</div>`}

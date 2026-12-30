@@ -797,7 +797,7 @@ function submit(text){if(SENDING||!totals().n)return;ABN.done=1;clearTimeout(ABN
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
   fetch(CFG.orderUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({text,reply,phone:form.phone||"",order:ord}),signal:ac.signal})
    .then(async r=>{const x=(await r.text()).trim();if(!r.ok||!x||x==="bad"||x[0]==="<"||/"ok"\s*:\s*(0|false)/.test(x))throw new Error("no")})
-   .then(()=>{px("Purchase",buy);LASTTRY=null;cart={};form.man=0;save();bar();$("box").innerHTML=`<div class="done"><b>Дякуємо! 🤍</b>Замовлення <b style="display:inline">№ ${num}</b> прийнято.<br><br>${next}<br><br><button class="add" data-close="1">Готово</button></div>`;rerender()},
+   .then(()=>{px("Purchase",buy);try{ordSave(num)}catch(e){}LASTTRY=null;cart={};form.man=0;save();bar();$("box").innerHTML=`<div class="done"><b>Дякуємо! 🤍</b>Замовлення <b style="display:inline">№ ${num}</b> прийнято.<br><br>${next}<br><br><button class="add" data-close="1">Готово</button></div>`;rerender()},
      ()=>{LASTTRY={key,num};ORDTXT=plain;if(B){B.disabled=false;B.textContent=bt}const o=$("ordbad");if(o)o.remove();
        const h=`<div id="ordbad" role="alert"><b>Не вдалося підтвердити замовлення</b>Можливо, зник інтернет. Кошик збережено. Надішліть ще раз або напишіть нам.<button class="send" data-send="1">Надіслати ще раз</button><button class="lnkb" data-orddir="1">Написати в Instagram Direct</button>${SELPH()}</div>`;
        const B2=document.querySelector("[data-send]");if(B2){B2.insertAdjacentHTML("beforebegin",h);B2.style.display="none";$("ordbad").scrollIntoView({block:"center"})}else toast("Не вдалося підтвердити замовлення. Кошик збережено, спробуйте ще раз")})
@@ -924,7 +924,7 @@ function addrHtml(){const cour=CFG.b2b&&form.dlv==="courier";const v=k=>esc(form
   return h}
 function legal(k){const S=CFG.seller||{};const site="avanti-cosmetics.com.ua";
   const who=`${esc(S.name||"ФОП Бойко")}${S.code?", РНОКПП "+S.code:""}${S.addr?", "+esc(S.addr):""}${S.phone?", тел. "+S.phone:""}`;
-  const ed=`<p style="color:var(--mut);font-size:13px">Редакція від 27.12.2026</p>`;
+  const ed=`<p style="color:var(--mut);font-size:13px">Редакція від 30.12.2026</p>`;
   if(k==="of")return["Публічна оферта",ed+`
 <h4>1. Загальні положення</h4><p>Цей документ — публічна пропозиція ${who} (далі — Продавець) укласти договір купівлі-продажу товарів, представлених на сайті ${site} (далі — Сайт), на умовах, викладених нижче. Договір укладається відповідно до Цивільного кодексу України, законів України «Про електронну комерцію» та «Про захист прав споживачів».</p>
 <h4>2. Укладення договору</h4><p>Надсилаючи замовлення на Сайті або підтверджуючи замовлення в месенджері, покупець погоджується з умовами цієї оферти. Договір вважається укладеним з моменту, коли Продавець підтвердив замовлення.</p>
@@ -938,7 +938,7 @@ ${CFG.b2b?`<h4>8. Салони, майстри, магазини</h4><p>Для �
 <h4>${CFG.b2b?10:9}. Інші умови</h4><p>Продавець може змінювати умови цієї оферти; чинна редакція завжди розміщена на Сайті. Спори вирішуються шляхом переговорів, а якщо згоди не досягнуто — відповідно до законодавства України.</p>`];
   return["Політика конфіденційності",ed+`
 <h4>1. Хто обробляє дані</h4><p>Володілець персональних даних — ${who}.</p>
-<h4>2. Які дані ми отримуємо</h4><ul><li>З форми замовлення: прізвище та ім'я отримувача, телефон, населений пункт і область, відділення Нової пошти або адреса доставки${CFG.b2b?", назва салону чи магазину":""}, коментар.</li><li>Кошик і заповнені поля форми зберігаються лише у вашому браузері, щоб не вводити їх повторно.${CFG.mode==="shop"?" Там само зберігається код доступу до кабінету, якщо ви його ввели.":""}</li>${CFG.pixel?"<li>На цій сторінці працює піксель Meta (файли cookie): він допомагає оцінювати ефективність реклами.</li>":""}</ul>
+<h4>2. Які дані ми отримуємо</h4><ul><li>З форми замовлення або заявки на співпрацю: прізвище та ім'я отримувача, телефон, населений пункт і область, відділення Нової пошти або адреса доставки${CFG.b2b?", назва салону чи магазину":""}, коментар.</li><li>Кошик і заповнені поля форми зберігаються лише у вашому браузері, щоб не вводити їх повторно.${CFG.mode==="shop"?" Там само зберігається код доступу до кабінету, якщо ви його ввели.":""}</li>${CFG.pixel?"<li>На цій сторінці працює піксель Meta (файли cookie): він допомагає оцінювати ефективність реклами.</li>":""}</ul>
 <h4>3. Навіщо</h4><p>Щоб оформити, підтвердити й доставити замовлення, зв'язатися з вами щодо нього та вести облік продажів${CFG.pixel?", а також оцінювати ефективність реклами":""}.</p>
 <h4>4. Кому передаються дані</h4><ul><li>ТОВ «Нова Пошта» — для доставки.</li><li>Google (Apps Script) і Telegram — через них замовлення надходить до нас.</li>${CFG.pixel?"<li>Meta Platforms — знеособлені дані пікселя.</li>":""}<li>Сайт розміщено на GitHub.</li></ul><p>Ми не продаємо і не передаємо ваші дані іншим особам для реклами.</p>
 <h4>5. Скільки зберігаємо</h4><p>Стільки, скільки потрібно для виконання замовлення і ведення обліку відповідно до законодавства, після чого дані видаляємо.</p>
@@ -1188,6 +1188,31 @@ h2.sh button{border:0;background:none;color:#00a8e1;font:inherit;font-size:14px;
 
 #ordbad{border:2px solid #d33;border-radius:10px;padding:14px;margin:14px 0;font-size:14px;line-height:1.45;background:#fff}#ordbad b{display:block;font-size:16px;margin-bottom:4px}#ordbad .send{margin:12px 0 4px}#ordbad a,#ordbad .lnkb{display:block;padding:10px 0;color:#00759b;text-align:center;width:100%}
 .send:disabled{opacity:.6}
+
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.trio button{border:1.5px solid #000;border-radius:6px;background:#fff;color:#000;font:inherit;text-align:left;padding:14px 10px;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:4px}
+.trio b{font-size:16px;font-weight:700;letter-spacing:-.01em}.trio small{font-size:12px;line-height:1.3;color:#555}
+.trio .mid{background:#000;color:#fff}.trio .mid b{color:#00a8e1}.trio .mid small{color:#d5dcdf}
+.callb{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;border-radius:6px;background:#E6F6FC;color:#111;text-decoration:none}
+.callb svg,.hpt svg,.hph svg{width:24px;height:24px;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.callb svg{stroke:#0080ae}.callb span{flex:1}.callb b{display:block;font-size:17px}.callb small{font-size:12px;color:#555;white-space:nowrap}.callb i{font-style:normal;font-size:13px;font-weight:700;color:#00698f}
+.hpt{display:none}.stk .hd a.hph{color:#fff}
+.coop label{display:block;margin:10px 0 4px;font-size:13px}.coop input{width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:4px;padding:11px;font-size:16px}.coop ul{margin-top:10px}
+.ccd{display:flex;gap:8px}.ccd input{flex:1;min-width:0}.ccd button{border:0;background:#000;color:#fff;border-radius:4px;padding:0 18px;font:inherit;font-weight:600}
+.cpe{color:#c22;font-size:13px;min-height:18px;margin-top:6px}.cok{background:#E6F6FC;border-radius:6px;padding:14px;margin-top:12px}.cok b{display:block}
+@media(max-width:979px){.stk .hd .hph{position:absolute;left:46px;width:42px}}
+@media(max-width:385px){.stk .hd .logo .lgsv{width:145px;height:34px}.callb{gap:8px}.callb small{font-size:11px}.trio b{font-size:14.5px}.trio button{padding:12px 8px}}
+@media(min-width:980px){.stk .hd .hph{display:none}.stk>.wrap{grid-template-columns:240px 1fr auto auto!important;grid-template-areas:"logo bar tel cart" "nav nav nav nav"!important}
+ .hpt{grid-area:tel;display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none}.hpt svg{color:#00a8e1}.hpt b{display:block;font-size:16px;white-space:nowrap}.hpt small{display:block;font-size:11.5px;color:#a9b4b8;white-space:nowrap}
+ .trio{gap:14px;margin-top:16px}.trio button{padding:24px 26px}.trio b{font-size:26px}.trio small{font-size:14px}.callb{display:none}.coop .callb{display:flex}}
+
+.acc{border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;align-items:center;gap:9px;padding:0}.acc.d{display:none}
+.acc svg{width:24px;height:24px;flex:0 0 24px;fill:none;stroke:#00a8e1;stroke-width:1.7;stroke-linecap:round}.acc b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc small{display:block;font-size:11.500px;color:#a9b4b8;white-space:nowrap}
+.acc span{min-width:0}.acc.m{display:flex;width:calc(100% - 24px);margin:0 12px 8px;padding:7px 12px;border-radius:6px;background:#161a1c}.acc.m span{display:flex;flex:1;justify-content:space-between;align-items:center;gap:10px}
+.orl{border:1px solid #ddd;border-radius:6px;padding:10px 12px;margin-top:8px}.orl>small{color:#555}
+.orw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}.orw b,.orw small{display:block}.orw small{color:#555;font-size:12.5px}.orw button{border:0;border-radius:4px;background:#000;color:#fff;font:inherit;font-weight:600;font-size:14px;padding:10px 14px}
+@media(min-width:980px){.acc.m{display:none}.stk .hd .acc.d{grid-area:acc;display:flex;max-width:190px}.stk>.wrap{grid-template-columns:220px 1fr auto auto auto!important;grid-template-areas:"logo bar tel acc cart" "nav nav nav nav nav"!important}}
+@media(min-width:980px) and (max-width:1180px){.hpt small{display:none!important}.stk>.wrap{column-gap:14px!important;grid-template-columns:180px 1fr auto auto auto!important}.stk .hd .acc.d{max-width:150px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kD"><stop offset="0" stop-color="#4a5157"/><stop offset=".28" stop-color="#1b1f22"/><stop offset=".8" stop-color="#262b2f"/><stop offset="1" stop-color="#0d0f10"/></linearGradient>
 <linearGradient id="kW"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f5f6"/><stop offset="1" stop-color="#ccd4d8"/></linearGradient>
@@ -1209,7 +1234,7 @@ const live=s=>(!s.from||today>=s.from)&&(!s.until||today<=s.until);
 const promoN=rows.filter(r=>r.pm!=null).length, saleN=rows.filter(r=>r.sl).length;
 /* ---- банери (лише справжні акції з датами з налаштувань сайту) ---- */
 const SL=B2C?[
- {c:"dk",k:"Подарунок",t:"Крем для рук Deeply у подарунок",s:"До кожного замовлення від 2 500 ₴",b:"Обрати Deeply",d:'data-b="Deeply"',p:[/^Deeply Softening Hand Cream/,/^Deeply Маска зволожуюча/],until:"2027-02-28"},
+ {c:"dk",k:"Подарунок",t:"Крем для рук Deeply у подарунок",s:"До кожного замовлення від 2 500 ₴",b:"Обрати Deeply",d:'data-b="Deeply"',p:[/^Deeply Softening Hand Cream/,/^Deeply Маска зволожуюча/],until:"2027-02-28"},
  {c:"bl",k:"Корейський догляд",t:"Daeng Gi Meo Ri",s:"Шампуні й кондиціонери Vitalizing — у наявності",b:"Дивитися",d:'data-b="Daeng Gi Meo Ri"',p:[/^Daeng Gi Meo Ri Vitalizing Shampoo/,/^Daeng Gi Meo Ri Vitalizing Treatment/]},
  {c:"cr",k:"Акція PNB · до 31.12",t:"−25% на прозорі бази й топи",s:"8 і 30 мл",b:"До акцій",d:'data-promo="1"',p:[/^PNB Base Extra Pro/,/^PNB Top Express No Wipe/],from:"2026-12-21",until:"2026-12-31"},
  {c:"sd",k:"Акція Emmebi · до 31.12",t:"−20% на весь догляд",s:"Від 2 одиниць",b:"Обрати Emmebi",d:'data-b="Emmebi Italia"',p:[/^Emmebi Italia Beauty Experience Nutry Care Mask/],until:"2026-12-31"},
@@ -1229,9 +1254,43 @@ function promoItems(){const seen=new Set();const L=rows.filter(r=>r.pm!=null&&r.
   const btn=q?`<div class="qty"><button data-m="${r.id}">−</button>${qi(r,q)}<button data-a="${r.id}">+</button></div>`:`<button class="add" data-a="${r.id}">${BUYT}</button>`;
   return `<div class="hit">${hbHtml(r)}<button class="ph" ${r.ds?"data-pd":"data-z"}="${r.id}">${im(r)}</button><div class="br">${esc(r.b)}</div><div class="nm">${esc(r.n)}${r.v?" · "+esc(r.v):""}</div><div class="hp">${r.old?`<s>${fmt(r.old)}</s> `:""}${fmt(r.p)}</div>${btn}</div>`}).join("")}
 const carousel=(id,inner)=>`<div class="cw"><button class="ar l" data-car="${id}" data-dir="-1" aria-label="Назад">‹</button><div class="hits" id="${id}">${inner}</div><button class="ar r" data-car="${id}" data-dir="1" aria-label="Далі">›</button></div>`;
+/* ===== 30.12: три великі розділи, телефон у шапці, сторінка співпраці ===== */
+const plT=n=>n%10===1&&n%100!==11?"товар":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"товари":"товарів";
+const TEL=(CFG.seller||{}).phone||"",TELH="tel:+38"+TEL.replace(/\D/g,""),HRS=((CFG.seller||{}).hours||"").split(". ")[0];
+const PHI='<svg viewBox="0 0 24 24"><path d="M6.6 3.5h3l1.5 4-2 1.6a12 12 0 0 0 5.8 5.8l1.6-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.700a2 2 0 0 1 2-2.200z"/></svg>';
+function trio(){const z=promoN?'data-promo="1"':saleN?'data-sale="1"':'data-scroll="cats"';
+  return `<div class="trio"><button ${z}><b>Знижки</b><small>акції брендів і розпродаж</small></button><button class="mid" data-coop="1"><b>Співпраця</b><small>салонам, майстрам і магазинам</small></button><button data-page="dlv"><b>Доставка</b><small>і оплата: строки, умови</small></button></div>`}
+function callBar(){return TEL?`<a class="callb" href="${TELH}">${PHI}<span><b>${TEL}</b><small>${HRS}</small></span><i>Подзвонити</i></a>`:""}
+if(TEL){const hd=document.querySelector(".stk .hd"),mb=hd&&hd.querySelector("[data-menu]"),ct=hd&&hd.querySelector("[data-cartopen]");
+  if(mb)mb.insertAdjacentHTML("afterend",`<a class="ib hph" href="${TELH}" aria-label="Подзвонити: ${TEL}">${PHI}</a>`);
+  if(ct)ct.insertAdjacentHTML("beforebegin",`<a class="hpt" href="${TELH}">${PHI}<span><b>${TEL}</b><small>${HRS}</small></span></a>`)}
+let COOP={w:"salon"};
+const COOPT={salon:["Салон","Ваша ціна, роздрібна ціна і заробіток біля кожного товару."],master:["Майстер","Для майстрів, які працюють удома або в оренді. Замовлення на будь-яку суму."],shop:["Магазин","Клуб AVANTI: що більша закупівля за місяць, то більша знижка."]};
+function coopKeep(){["cpn","cpp","cpo"].forEach(k=>{const e=$(k);if(e)COOP[k]=e.value.trim()})}
+function coop(){const w=COOP.w,v=k=>esc(COOP[k]||"");
+  $("box").innerHTML=`<div class="sh-h"><b>Співпраця</b><button class="x" data-close="1">×</button></div><div class="pg coop"><p>Професійна косметика для салонів, майстрів і магазинів. Оберіть, хто ви:</p>
+  <div class="seg">${Object.keys(COOPT).map(k=>`<button data-cw="${k}" class="${w===k?"on":""}">${COOPT[k][0]}</button>`).join("")}</div>
+  <ul><li>${COOPT[w][1]}</li><li>Офіційний товар: понад 20 брендів від імпортерів.</li><li>Безкоштовна доставка від 2 500 ₴, кур'єром від 3 000 ₴.</li></ul>
+  ${COOP.ok?`<div class="cok"><b>Дякуємо, заявку отримано</b>Відкриваємо ваші ціни й умови…<button class="send" data-cto="1">Перейти до цін</button></div>`:`<h4>Заповніть дані, і відкриються ваші ціни</h4>
+  <label for="cpn">Ім'я</label><input id="cpn" autocomplete="name" value="${v("cpn")}"><label for="cpp">Телефон</label><input id="cpp" type="tel" autocomplete="tel" placeholder="0XX XXX XX XX" value="${v("cpp")}">
+  <label for="cpo">${w==="shop"?"Магазин і місто":w==="salon"?"Салон і місто":"Місто"}</label><input id="cpo" value="${v("cpo")}">
+  <div id="cpe" class="cpe"></div><button class="send" data-cgo="1">Відкрити ціни</button>`}
+  <h4>Уже маєте код кабінету?</h4><div class="ccd"><input id="cpc" placeholder="Напр. AV-7K3Q9P" autocapitalize="characters" aria-label="Код кабінету"><button data-ccode="1">Увійти</button></div>${callBar()}</div>`;$("sheet").style.display="flex"}
+const coopTo=()=>{location.href=COOP.w==="shop"?"/magazyn":"/salon"};
+async function coopGo(b){coopKeep();const e=$("cpe"),d=(COOP.cpp||"").replace(/\D/g,"");
+  if(!COOP.cpn||!/^(38)?0\d{9}$/.test(d)||!COOP.cpo){e.textContent=!COOP.cpn?"Вкажіть ім'я":!COOP.cpo&&/^(38)?0\d{9}$/.test(d)?"Заповніть останнє поле":"Перевірте номер телефону";return}
+  e.textContent="";b.disabled=true;b.textContent="Надсилаємо…";
+  try{const j=await aiPost({handoff:1,mode:COOP.w==="shop"?"shop":"b2b",name:COOP.cpn,phone:COOP.cpp,via:"дзвінок / Viber",msgs:[{r:"u",t:"ЗАЯВКА НА СПІВПРАЦЮ із сайту\n"+COOPT[COOP.w][0]+": "+COOP.cpo}]});if(!j.ok)throw 0;COOP.ok=1;try{localStorage.setItem("av_coop",COOP.w)}catch(x){}coop();setTimeout(coopTo,1600)}
+  catch(x){b.disabled=false;b.textContent="Надіслати ще раз";e.innerHTML=`Не вдалося надіслати. Спробуйте ще раз або подзвоніть: <a href="${TELH}">${TEL}</a>`}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-coop],[data-cw],[data-cgo],[data-cto],[data-ccode]");if(!b)return;e.stopPropagation();const d=b.dataset;
+  if(d.coop){menu(0);COOP.ok=0;coop()}else if(d.cw){coopKeep();COOP.w=d.cw;coop()}else if(d.cgo)coopGo(b);else if(d.cto)coopTo();
+  else{const c=($("cpc").value||"").trim().toUpperCase();if(!/^AV-[A-Z0-9]{6}$/.test(c)){toast("Перевірте код: AV- і 6 знаків");return}try{localStorage.setItem("avanti_code",c)}catch(x){}location.href="/magazyn"}},true);
+if(B2C){const _m2=menu;menu=function(o){_m2(o);if(!o)return;const a=document.querySelector('#dr .ml[data-page="dlv"]');if(a)a.insertAdjacentHTML("beforebegin",`<button class="ml" data-coop="1">${sv("bag")}Співпраця: салонам і магазинам</button>`)};
+  const _f2=footHtml;footHtml=function(){_f2();const a=document.querySelector('#foot button[data-page="ret"]');if(a)a.insertAdjacentHTML("afterend",'<button data-coop="1">Співпраця</button>')};footHtml()}
 /* ---- нова головна для покупців ---- */
 if(B2C){const _home=home;home=function(){applyHed();let h="";
-  h+=`<div class="bnw"><div class="bn"><div class="bns" id="bns">${slides()}</div><div class="dots" id="dots">${SL.map((s,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div><div class="bsd">${promoN?`<button data-promo="1" style="background:#FFE3DA"><small style="color:#E5533D;font-weight:700;letter-spacing:.1em">АКЦІЇ МІСЯЦЯ</small><b>${promoN} товарів зі знижками від брендів</b><small>Дивитися всі ›</small></button>`:""}${saleN?`<button data-sale="1" style="background:#000;color:#fff"><small style="color:#00a8e1;font-weight:700;letter-spacing:.1em">РОЗПРОДАЖ</small><b>Palco і Mielle −30%</b><small>${saleN} позицій, поки є на складі ›</small></button>`:`<button data-help="1" style="background:#E6F6FC"><b>Підберемо догляд</b><small>Напишіть консультанту ›</small></button>`}</div></div>`;
+  h+=`<div class="bnw"><div class="bn"><div class="bns" id="bns">${slides()}</div><div class="dots" id="dots">${SL.map((s,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div><div class="bsd">${promoN?`<button data-promo="1" style="background:#FFE3DA"><small style="color:#E5533D;font-weight:700;letter-spacing:.1em">АКЦІЇ МІСЯЦЯ</small><b>${promoN} ${plT(promoN)} зі знижками від брендів</b><small>Дивитися всі ›</small></button>`:""}${saleN?`<button data-sale="1" style="background:#000;color:#fff"><small style="color:#00a8e1;font-weight:700;letter-spacing:.1em">РОЗПРОДАЖ</small><b>Palco і Mielle −30%</b><small>${saleN} позицій, поки є на складі ›</small></button>`:`<button data-help="1" style="background:#E6F6FC"><b>Підберемо догляд</b><small>Напишіть консультанту ›</small></button>`}</div></div>`;
+  h+=trio()+callBar()+ordLast();
   h+=`<div class="adv"><div>${ic("truck")}<span>Безкоштовна доставка<small>від 1 500 ₴ по Україні</small></span></div><div>${ic("card")}<span>Оплата при отриманні<small>або на рахунок</small></span></div><div>${ic("ret")}<span>Гарантія якості<small>обмін браку за наш рахунок</small></span></div><div>${ic("chat")}<span>Підберемо догляд<small>напишіть консультанту</small></span></div></div>`;
   h+=`<h2 class="sh" id="cats">Популярні категорії<button data-menu="1">Усі категорії ›</button></h2>${pcat()}`;
   if((CFG.hits||[]).length)h+=`<h2 class="sh" id="hitsT">Хіти продажів</h2>${carousel("hits",hitItems())}`;
@@ -1288,6 +1347,39 @@ const _menu=menu;menu=function(o){_menu(o);if(!o)return;const dh=document.queryS
   dh.insertAdjacentHTML("afterend",`<div class="mcat">${GROUPS.map(([g,ts])=>{const x=ts.filter(t=>tCount[t]);return x.length?`<h5>${g}</h5>`+x.map(t=>`<button data-xt="${t}">${D.t[t]}<small>${tCount[t]}</small></button>`).join(""):""}).join("")}</div>`)};
 /* ---- хіти: фото відкриває картку товару ---- */
 const _hi=hitItems;hitItems=function(){return _hi().replace(/data-z="(\d+)"/g,(m,i)=>byId[i]&&byId[i].ds?`data-pd="${i}"`:m)};
+/* ===== 30.12: хто увійшов (праворуч угорі), мої замовлення, відстеження ===== */
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const cabNm=()=>{if(CFG.mode==="shop")return ME?ME:null;try{const s=JSON.parse(ls("avanti_cab","null"));return ls("avanti_code","")&&s&&s.d||null}catch(e){return null}};
+function accR(){const hd=document.querySelector(".stk .hd"),ct=hd&&hd.querySelector("[data-cartopen]");if(!ct)return;const m=cabNm(),w=ls("av_coop","");let a,b,on=1;
+  if(m&&CFG.mode!=="b2b"){a=esc(m.name.replace(/\s*\(.*$/,""));b=CFG.mode==="shop"?"Ваш кабінет"+(m.lvl?" · "+esc(m.lvl):""):"Перейти до кабінету"}
+  else if(CFG.mode==="shop"){a="Увійти за кодом";b="Зараз — ціни для магазинів";on=0}
+  else if(CFG.mode==="b2b"){a="Салонам і майстрам";b="Ціни для професіоналів"}
+  else if(w){a=w==="shop"?"Ціни для магазинів":"Ціни для салонів";b="Перейти"}
+  else{a="Увійти";b="Салонам і магазинам";on=0}
+  const h=`<button class="acc${on?" on":""}" data-acc="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg><span><b>${a}</b><small>${b}</small></span></button>`;
+  const o=document.querySelector(".stk .acc.d");if(o)o.remove();ct.insertAdjacentHTML("beforebegin",h.replace('class="acc','class="acc d'));
+  const q=document.querySelector(".stk .acc.m");if(q)q.remove();if(on||CFG.mode==="shop"){const x=document.querySelector(".stk .bar");if(x)x.insertAdjacentHTML("beforebegin",h.replace('class="acc','class="acc m'))}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-acc]");if(!b)return;e.stopPropagation();
+  if(CFG.mode==="shop"){if(!isHome())go({},false);home();scrollTo(0,0);const c=$("cabcode");if(c&&!ME)c.focus();return}
+  if(CFG.mode==="b2b"){go({},false);scrollTo(0,0);return}
+  if(cabNm()){location.href="/magazyn";return}const w=ls("av_coop","");if(w){location.href=w==="shop"?"/magazyn":"/salon";return}COOP.ok=0;coop()},true);
+const _barA=bar;bar=function(){_barA();accR()};accR();
+if(CFG.b2b)try{if(!ls("av_coop",""))localStorage.setItem("av_coop",CFG.mode==="shop"?"shop":"salon")}catch(e){}
+const OK_="av_ord_"+CFG.mode,ordL=()=>{try{return JSON.parse(ls(OK_,"[]"))||[]}catch(e){return[]}};
+function ordSave(num){const it=rows.filter(r=>cart[r.id]>0).map(r=>[r.c1||0,cart[r.id],r.b+" "+r.n+(r.v?" "+r.v:"")]);if(!it.length)return;
+  const L=ordL().filter(o=>o.n!==num);L.unshift({n:num,d:TODAY,s:Math.round(totals().s),it});localStorage.setItem(OK_,JSON.stringify(L.slice(0,10)))}
+function ordRep(i){const o=ordL()[i];if(!o)return;let miss=0;o.it.forEach(([c,q,n])=>{const r=rows.find(x=>c?x.c1===c:x.b+" "+x.n+(x.v?" "+x.v:"")===n);if(r)cart[r.id]=Math.max(cart[r.id]||0,q);else miss++});
+  save();applyHed();rerender();bar();sheet();if(miss)toast("Немає в каталозі: "+miss+" поз. Решту додано за сьогоднішніми цінами");else toast("Додано в кошик за сьогоднішніми цінами")}
+window.ordSave=ordSave;
+const dUa=d=>d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4);
+const ordRow=(o,i)=>`<div class="orw"><div><b>№ ${esc(o.n)}</b><small>${dUa(o.d)} · ${fmt(o.s)} · позицій: ${o.it.length}</small></div><button data-orep="${i}">Повторити</button></div>`;
+function ordLast(){const L=ordL();return L.length?`<div class="orl"><small>Ваше останнє замовлення</small>${ordRow(L[0],0)}</div>`:""}
+function ordPage(){const L=ordL();$("box").innerHTML=`<div class="sh-h"><b>Мої замовлення</b><button class="x" data-close="1">×</button></div><div class="pg coop"><h4>Відстежити посилку</h4><div class="ccd"><input id="ttn" inputmode="numeric" placeholder="Номер ТТН, 14 цифр" aria-label="Номер ТТН"><button data-ttn="1">Знайти</button></div><p style="font-size:13px;color:#555">Номер ТТН надсилаємо в день відправки. Відкриється сайт Нової пошти.</p><h4>Повторити замовлення</h4>${L.length?L.map(ordRow).join(""):`<p>Тут з'являться замовлення, які ви оформите із цього телефона чи комп'ютера.</p>`}</div>`;$("sheet").style.display="flex"}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ord],[data-orep],[data-ttn]");if(!b)return;e.stopPropagation();const d=b.dataset;
+  if(d.ord){menu(0);ordPage()}else if(d.orep!=null)ordRep(+d.orep);else{const n=$("ttn").value.replace(/\D/g,"");if(n.length!==14){toast("Номер ТТН має 14 цифр");return}window.open("https://novaposhta.ua/tracking/?cargo_number="+n,"_blank","noopener")}},true);
+{const _m3=menu;menu=function(o){_m3(o);if(!o)return;const a=document.querySelector('#dr .ml[data-page="dlv"]');if(a)a.insertAdjacentHTML("beforebegin",`<button class="ml" data-ord="1">${sv("box")}Мої замовлення і посилка</button>`)};
+  const _f3=footHtml;footHtml=function(){_f3();const a=document.querySelector('#foot button[data-page="ret"]');if(a)a.insertAdjacentHTML("afterend",'<button data-ord="1">Відстежити посилку</button>')};footHtml();
+  if(CFG.b2b){const _h5=home;home=function(){_h5();const x=ordLast();if(!x)return;const m=$("main"),c=m.querySelector(".czcs");if(c)c.insertAdjacentHTML("afterend",x);else m.insertAdjacentHTML("afterbegin",x)}}}
 /* ---- консультант у шапці телефону ---- */
 {const c=document.querySelector(".stk .hd .ib[data-cartopen]");if(c&&$("aiBtn"))c.insertAdjacentHTML("beforebegin",`<button class="ib hchat" data-aio="1" aria-label="Консультант">${ic("chat")}</button>`)}
 /* ---- кабінет: умови й суми зі скрипта Google; умови пам'ятаємо на пристрої, суми — ні ---- */
